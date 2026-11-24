@@ -21,7 +21,8 @@ import com.google.devsite.renderer.Language
 import com.google.devsite.renderer.converters.IsSynthetic
 import com.google.devsite.renderer.converters.SourceProperty
 import com.google.devsite.renderer.converters.companion
-import com.google.devsite.renderer.converters.explodedChildren
+import com.google.devsite.renderer.converters.explodedClasslikes
+import com.google.devsite.renderer.converters.explodedNestedClasslikes
 import com.google.devsite.renderer.converters.filterOutJvmSynthetic
 import com.google.devsite.renderer.converters.functionSignatureComparator
 import com.google.devsite.renderer.converters.getErrorLocation
@@ -158,10 +159,8 @@ internal class DocumentablesHolder(
     init {
         scope.apply {
             for (dPackage in module.packages) {
-                val children = async { dPackage.explodedChildren }
-                val companionsMap = async {
-                    computeCompanions(children.await().filterIsInstance<DClasslike>())
-                }
+                val children = async { dPackage.explodedClasslikes }
+                val companionsMap = async { computeCompanions(children.await()) }
                 val interestingnessMap = async {
                     companionsMap.await().values.associate { it.dri to it.boringness() }
                 }
@@ -169,9 +168,7 @@ internal class DocumentablesHolder(
                 val syntheticClassNameSet = async {
                     syntheticClassList.await().map { it.name }.toSet()
                 }
-                val allClasslikesList = async {
-                    (children.await().filterIsInstance<DClasslike>() + syntheticClassList.await())
-                }
+                val allClasslikesList = async { children.await() + syntheticClassList.await() }
                 val nonCompanionObjects: Deferred<Set<DObject>> = async {
                     children.await().filterIsInstance<DObject>().toSet() -
                         companionsMap.await().values.toSet()
@@ -252,7 +249,7 @@ internal class DocumentablesHolder(
                 packages().parallelMap { aPackage ->
                     for (classlike in allClasslikes[aPackage.dri]!!.await()) {
                         nestedClasslikes[classlike.dri] = async {
-                            computeClasslikes(classlike.explodedChildren)
+                            computeClasslikes(classlike.explodedNestedClasslikes)
                         }
                     }
                 }

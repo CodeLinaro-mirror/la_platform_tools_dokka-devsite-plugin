@@ -25,30 +25,41 @@ import org.jetbrains.dokka.model.DProperty
 import org.jetbrains.dokka.model.Documentable
 import org.jetbrains.dokka.model.WithAbstraction
 import org.jetbrains.dokka.model.WithVisibility
+import org.jetbrains.dokka.model.properties.PropertyContainer
 import org.jetbrains.dokka.model.properties.WithExtraProperties
 
 /** @return the complete list of modifiers for this type */
 internal fun Documentable.modifiers(sourceSet: DokkaConfiguration.DokkaSourceSet): List<String> {
-    val result = mutableListOf<String?>()
+    val result = ArrayList<String>(4)
     if (this is WithAbstraction) {
-        result += listOf(modifier[sourceSet]?.name)
+        modifier[sourceSet]?.name?.takeIf { it.isNotEmpty() }?.let { result.add(it) }
     }
     if (this is WithVisibility) {
-        result += listOf(visibility[sourceSet]?.name)
+        visibility[sourceSet]?.name?.takeIf { it.isNotEmpty() }?.let { result.add(it) }
     }
     if (this is WithExtraProperties<*>) {
-        result += getExtraModifiers(sourceSet)
+        addExtraModifiersTo(sourceSet, result)
     }
-    return result.filterNotNull().filter { it.isNotEmpty() }
+    return result
 }
 
 /** Returns a list of modifiers stored in the AdditionalModifiers extra field i.e. VarArg */
 internal fun <T : WithExtraProperties<*>> T.getExtraModifiers(
     sourceSet: DokkaConfiguration.DokkaSourceSet
-) =
-    extra.allOfType<AdditionalModifiers>().flatMap { modifiers ->
-        modifiers.content[sourceSet]?.map { it.name }?.filter { it.isNotEmpty() } ?: emptyList()
-    }
+): List<String> {
+    val result = ArrayList<String>(2)
+    addExtraModifiersTo(sourceSet, result)
+    return result
+}
+
+private fun <T : WithExtraProperties<*>> T.addExtraModifiersTo(
+    sourceSet: DokkaConfiguration.DokkaSourceSet,
+    out: MutableList<String>,
+) {
+    @Suppress("UNCHECKED_CAST")
+    val additional = (extra as PropertyContainer<Documentable>)[AdditionalModifiers] ?: return
+    additional.content[sourceSet]?.forEach { mod -> if (mod.name.isNotEmpty()) out.add(mod.name) }
+}
 
 /** @return true if the modifiers represent a constant symbol, false otherwise */
 internal fun DProperty.isConstant(
