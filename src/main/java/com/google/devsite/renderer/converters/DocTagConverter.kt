@@ -355,12 +355,14 @@ internal class DocTagConverter(
 
     /** Whether this function is required to use a @return tag. */
     private fun DFunction.requireReturnDocumentation(): Boolean {
-        // API guidelines: simple methods with no parameters don't need @return
-        if (parameters.isEmpty()) return false
+        // API guidelines: simple methods with no parameters don't need @return (an extension
+        // function receiver is not treated as a parameter)
+        if (parameters.isEmpty() || parameters.singleOrNull()?.name == "receiver") return false
         // Constructors don't need @return
         if (isConstructor) return false
         // No return type to document
-        if (type is Void || (type as? GenericTypeConstructor)?.dri?.fullName == "kotlin.Unit")
+        val returnFullName = (type as? GenericTypeConstructor)?.dri?.fullName
+        if (type is Void || returnFullName == "kotlin.Unit" || returnFullName == "kotlin.Nothing")
             return false
         // Don't require return documentation for property accessors
         if (extra[SourceProperty.PropertyKey] != null) return false

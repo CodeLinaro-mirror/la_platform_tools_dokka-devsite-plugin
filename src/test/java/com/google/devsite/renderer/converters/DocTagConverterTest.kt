@@ -3000,6 +3000,17 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
                  * @param i param docs
                  */
                 fun regularFun(i: Int): Int = 0
+
+                /**
+                 * Function docs
+                 * @param i param docs
+                 */
+                fun nothingReturn(i: Int): Nothing = error("")
+
+                /**
+                 * Function docs
+                 */
+                fun String.extensionFun(): Int = 0
             }
             """
                 .render()
@@ -3010,6 +3021,8 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         module.documentation({ fooClass.functions.single { it.name == "noArgs" } })
         module.documentation({ fooClass.functions.single { it.name == "unitReturn" } })
         module.documentation({ fooClass.functions.single { it.name == "regularFun" } })
+        module.documentation({ fooClass.functions.single { it.name == "nothingReturn" } })
+        module.documentation({ fooClass.functions.single { it.name == "extensionFun" } })
         module.documentation({ fooClass.properties.single().getter!! })
 
         assertThat(logs)
