@@ -146,9 +146,14 @@ internal abstract class ClasslikeDocumentableConverter(
         val enumValues =
             (classlike as? DEnum)?.entries.orEmpty().sortedWith(simpleDocumentableComparator)
 
+        val isSealed =
+            classlike.modifiers(classlike.getExpectOrCommonSourceSet()).contains("sealed")
         val allConstructors =
             // Annotation class constructors can be used from Kotlin but not Java.
             if (displayLanguage == Language.JAVA && classlike is DAnnotation) {
+                emptyList()
+            } else if (isSealed) {
+                // Sealed class constructors are effectively internal
                 emptyList()
             } else {
                 (classlike as? WithConstructors)
@@ -170,7 +175,13 @@ internal abstract class ClasslikeDocumentableConverter(
         val publicPropertiesSummary = async {
             propertiesToSummary(publicPropertiesTitle(displayLanguage), publicProperties)
         }
-        val protectedProperties = declaredProperties.filter(::isProtectedNonConst)
+        val protectedProperties =
+            if (isSealed) {
+                // Sealed class protected members are effectively internal
+                emptyList()
+            } else {
+                declaredProperties.filter(::isProtectedNonConst)
+            }
         val protectedPropertiesSummary = async {
             propertiesToSummary(protectedPropertiesTitle(displayLanguage), protectedProperties)
         }
@@ -186,7 +197,13 @@ internal abstract class ClasslikeDocumentableConverter(
         val publicFunctionsSummary = async {
             functionsToSummary(publicMethodsTitle(displayLanguage), publicFunctions)
         }
-        val protectedFunctions = declaredFunctions.filter(::isProtected)
+        val protectedFunctions =
+            if (isSealed) {
+                // Sealed class protected members are effectively internal
+                emptyList()
+            } else {
+                declaredFunctions.filter(::isProtected)
+            }
         val protectedFunctionsSummary = async {
             functionsToSummary(protectedMethodsTitle(displayLanguage), protectedFunctions)
         }
@@ -195,7 +212,13 @@ internal abstract class ClasslikeDocumentableConverter(
             emptyIfJava()
                 ?: functionsToSummary(publicCompanionFunctionsTitle(), publicCompanionFunctions)
         }
-        val protectedCompanionFunctions = companionFunctions.filter(::isProtected)
+        val protectedCompanionFunctions =
+            if (isSealed) {
+                // Sealed class protected members are effectively internal
+                emptyList()
+            } else {
+                companionFunctions.filter(::isProtected)
+            }
         val protectedCompanionFunctionsSummary = async {
             emptyIfJava()
                 ?: functionsToSummary(
@@ -208,7 +231,14 @@ internal abstract class ClasslikeDocumentableConverter(
             emptyIfJava()
                 ?: propertiesToSummary(publicCompanionPropertiesTitle(), publicCompanionProperties)
         }
-        val protectedCompanionProperties = companionProperties.filter(::isProtectedNonConst)
+        val protectedCompanionProperties =
+            if (isSealed) {
+                // Sealed class protected members are effectively internal
+                emptyList()
+            } else {
+                companionProperties.filter(::isProtectedNonConst)
+            }
+
         val protectedCompanionPropertiesSummary = async {
             emptyIfJava()
                 ?: propertiesToSummary(

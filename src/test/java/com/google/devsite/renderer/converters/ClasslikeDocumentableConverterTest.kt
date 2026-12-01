@@ -3872,6 +3872,41 @@ internal class ClasslikeDocumentableConverterTest(private val displayLanguage: L
         }
     }
 
+    @Test
+    fun `Sealed class effectively internal members are skipped`() {
+        val pageSections =
+            """
+            sealed class SealedClass(val publicVal: Int, protected val protectedVal: Int) {
+                public fun publicFun() = Unit
+                protected fun protectedFun() = Unit
+            }
+            """
+                .render()
+                .page("SealedClass")
+                .data
+                .content
+                .data
+
+        // Constructors cannot be used externally
+        assertThat(pageSections.publicConstructorsSummary).isEmpty()
+        assertThat(pageSections.protectedConstructorsSummary).isEmpty()
+
+        // Protected members cannot be used externally
+        assertThat(pageSections.protectedFunctionsSummary).isEmpty()
+        assertThat(pageSections.protectedPropertiesSummary).isEmpty()
+
+        // Public functions and properties can be used externally. Properties are converted to
+        // accessor functions for java.
+        val numFunctions =
+            when (displayLanguage) {
+                Language.JAVA -> 2
+                Language.KOTLIN -> 1
+            }
+        assertThat(pageSections.publicFunctionsSummary).hasSize(numFunctions)
+        val numProperties = 2 - numFunctions
+        assertThat(pageSections.publicPropertiesSummary).hasSize(numProperties)
+    }
+
     private fun DModule.page(name: String = "Foo"): DevsitePage<Classlike> {
         val classlike = explicitClasslikes(name).single()
         return page { classlike }
