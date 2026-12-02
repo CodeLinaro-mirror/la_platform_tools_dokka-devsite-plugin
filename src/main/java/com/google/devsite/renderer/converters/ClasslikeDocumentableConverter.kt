@@ -164,104 +164,79 @@ internal abstract class ClasslikeDocumentableConverter(
                 docsHolder.classGraph(),
             )
         }
-        val constantsSummary = async {
-            propertiesToSummary(constantsTitle(), declaredProperties.constants())
-        }
+        val constants = declaredProperties.constants()
+        val constantsSummary = async { propertiesToSummary(constantsTitle(), constants) }
+        val publicProperties = declaredProperties.filter(::isPublicNonConst)
         val publicPropertiesSummary = async {
-            propertiesToSummary(
-                publicPropertiesTitle(displayLanguage),
-                declaredProperties.filter(::isPublicNonConst),
-            )
+            propertiesToSummary(publicPropertiesTitle(displayLanguage), publicProperties)
         }
+        val protectedProperties = declaredProperties.filter(::isProtectedNonConst)
         val protectedPropertiesSummary = async {
-            propertiesToSummary(
-                protectedPropertiesTitle(displayLanguage),
-                declaredProperties.filter(::isProtectedNonConst),
-            )
+            propertiesToSummary(protectedPropertiesTitle(displayLanguage), protectedProperties)
         }
+        val publicConstructors = allConstructors.filter(::isPublic)
         val publicConstructorsSummary = async {
-            constructorsToSummary(publicConstructorsTitle(), allConstructors.filter(::isPublic))
+            constructorsToSummary(publicConstructorsTitle(), publicConstructors)
         }
+        val protectedConstructors = allConstructors.filter(::isProtected)
         val protectedConstructorsSummary = async {
-            constructorsToSummary(
-                protectedConstructorsTitle(),
-                allConstructors.filter(::isProtected),
-            )
+            constructorsToSummary(protectedConstructorsTitle(), protectedConstructors)
         }
+        val publicFunctions = declaredFunctions.filter(::isPublic)
         val publicFunctionsSummary = async {
-            functionsToSummary(
-                publicMethodsTitle(displayLanguage),
-                declaredFunctions.filter(::isPublic),
-            )
+            functionsToSummary(publicMethodsTitle(displayLanguage), publicFunctions)
         }
+        val protectedFunctions = declaredFunctions.filter(::isProtected)
         val protectedFunctionsSummary = async {
-            functionsToSummary(
-                protectedMethodsTitle(displayLanguage),
-                declaredFunctions.filter(::isProtected),
-            )
+            functionsToSummary(protectedMethodsTitle(displayLanguage), protectedFunctions)
         }
+        val publicCompanionFunctions = companionFunctions.filter(::isPublic)
         val publicCompanionFunctionsSummary = async {
             emptyIfJava()
-                ?: functionsToSummary(
-                    publicCompanionFunctionsTitle(),
-                    companionFunctions.filter(::isPublic),
-                )
+                ?: functionsToSummary(publicCompanionFunctionsTitle(), publicCompanionFunctions)
         }
+        val protectedCompanionFunctions = companionFunctions.filter(::isProtected)
         val protectedCompanionFunctionsSummary = async {
             emptyIfJava()
                 ?: functionsToSummary(
                     protectedCompanionFunctionsTitle(),
-                    companionFunctions.filter(::isProtected),
+                    protectedCompanionFunctions,
                 )
         }
+        val publicCompanionProperties = companionProperties.filter(::isPublicNonConst)
         val publicCompanionPropertiesSummary = async {
             emptyIfJava()
-                ?: propertiesToSummary(
-                    publicCompanionPropertiesTitle(),
-                    companionProperties.filter(::isPublicNonConst),
-                )
+                ?: propertiesToSummary(publicCompanionPropertiesTitle(), publicCompanionProperties)
         }
+        val protectedCompanionProperties = companionProperties.filter(::isProtectedNonConst)
         val protectedCompanionPropertiesSummary = async {
             emptyIfJava()
                 ?: propertiesToSummary(
                     protectedCompanionPropertiesTitle(),
-                    companionProperties.filter(::isProtectedNonConst),
+                    protectedCompanionProperties,
                 )
         }
 
         val enumDetails =
             (classlike as? DEnum)?.let { async { enumValuesToDetail(it, enumValues) } }
-        val constantsDetails = async { propertiesToDetail(declaredProperties.constants()) }
-        val publicPropertiesDetails = async {
-            propertiesToDetail(declaredProperties.filter(::isPublicNonConst))
-        }
-        val protectedPropertiesDetails = async {
-            propertiesToDetail(declaredProperties.filter(::isProtectedNonConst))
-        }
-        val publicConstructorsDetails = async {
-            constructorsToDetail(allConstructors.filter(::isPublic))
-        }
-        val protectedConstructorsDetails = async {
-            constructorsToDetail(allConstructors.filter(::isProtected))
-        }
-        val publicFunctionsDetails = async {
-            functionsToDetail(declaredFunctions.filter(::isPublic))
-        }
-        val protectedFunctionsDetails = async {
-            functionsToDetail(declaredFunctions.filter(::isProtected))
-        }
+        val constantsDetails = async { propertiesToDetail(constants) }
+        val publicPropertiesDetails = async { propertiesToDetail(publicProperties) }
+        val protectedPropertiesDetails = async { propertiesToDetail(protectedProperties) }
+        val publicConstructorsDetails = async { constructorsToDetail(publicConstructors) }
+        val protectedConstructorsDetails = async { constructorsToDetail(protectedConstructors) }
+        val publicFunctionsDetails = async { functionsToDetail(publicFunctions) }
+        val protectedFunctionsDetails = async { functionsToDetail(protectedFunctions) }
         val publicCompanionFunctionsDetail = async {
-            emptyListIfJava() ?: functionsToDetail(companionFunctions.filter(::isPublic))
+            emptyListIfJava() ?: functionsToDetail(publicCompanionFunctions)
         }
         val protectedCompanionFunctionsDetail = async {
-            emptyListIfJava() ?: functionsToDetail(companionFunctions.filter(::isProtected))
+            emptyListIfJava() ?: functionsToDetail(protectedCompanionFunctions)
         }
         val publicCompanionPropertiesDetail = async {
-            emptyListIfJava() ?: propertiesToDetail(companionProperties.filter(::isPublicNonConst))
+            emptyListIfJava() ?: propertiesToDetail(publicCompanionProperties)
         }
         val protectedCompanionPropertiesDetail = async {
-            emptyListIfJava()
-                ?: propertiesToDetail(companionProperties.filter(::isProtectedNonConst))
+            emptyListIfJava() ?: propertiesToDetail(protectedCompanionProperties)
         }
 
         val inheritedTypes = async { computeInheritedSymbols(inheritedAll) }
