@@ -331,6 +331,10 @@ internal class DocTagConverter(
         )
             return false
 
+        // Don't require top-level documentation for a property setter, synthetic setters have just
+        // an inserted param tag for the new property value.
+        if (this is DFunction && extra[SourceProperty.PropertyKey]?.isGetter == false) return false
+
         // Experimental annotations are already effectively documented through the opt-in message
         if (
             this is DAnnotation &&

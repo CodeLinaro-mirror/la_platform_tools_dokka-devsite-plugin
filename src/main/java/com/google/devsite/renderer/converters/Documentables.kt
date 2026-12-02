@@ -595,11 +595,14 @@ private fun updateAccessor(
                         .correctTagsInAccessorDocs(updatedAccessor, getter = getter)
             )
         }
-    return updatedAccessor.withNewExtras(updatedAccessor.extra.plus(SourceProperty(property)))
+    return updatedAccessor.withNewExtras(
+        updatedAccessor.extra.plus(SourceProperty(property, getter))
+    )
 }
 
 /** An [ExtraProperty] for generated accessors to link back to the property they came from. */
-internal data class SourceProperty(val property: DProperty) : ExtraProperty<DFunction> {
+internal data class SourceProperty(val property: DProperty, val isGetter: Boolean) :
+    ExtraProperty<DFunction> {
     object PropertyKey : ExtraProperty.Key<DFunction, SourceProperty>
 
     override val key: ExtraProperty.Key<DFunction, *> = PropertyKey

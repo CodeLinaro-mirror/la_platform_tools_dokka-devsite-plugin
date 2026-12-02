@@ -2952,6 +2952,22 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
     }
 
     @Test
+    fun `Top-level documentation is not required on synthetic setter`() {
+        """
+        /**
+         * Foo class
+         * @param v int value
+         */
+        class Foo(var v: Int)
+        """
+            .render()
+            .documentation({
+                explicitClasslike("Foo").properties.gettersAndSetters().single { it.name == "setV" }
+            })
+        assertThat(logs).isEmpty()
+    }
+
+    @Test
     fun `Parameter documentation is not required on builder method`() {
         val module =
             """
