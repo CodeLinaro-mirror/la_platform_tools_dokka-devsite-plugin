@@ -113,6 +113,31 @@ internal fun Documentable.getErrorLocation() =
 internal val <T> WithChildren<T>.explodedChildren: List<T>
     get() = children + children.filterIsInstance<WithChildren<T>>().flatMap { it.explodedChildren }
 
+/**
+ * Recursively collects all [DClasslike]s in this package without traversing non-classlike members.
+ */
+internal val DPackage.explodedClasslikes: List<DClasslike>
+    get() = buildList { for (cls in classlikes) collectClasslikes(cls) }
+
+/**
+ * Recursively collects all nested [DClasslike]s inside this classlike without traversing members.
+ */
+internal val DClasslike.explodedNestedClasslikes: List<DClasslike>
+    get() = buildList { collectClasslikes(this@explodedNestedClasslikes, includeSelf = false) }
+
+private fun MutableList<DClasslike>.collectClasslikes(
+    cls: DClasslike,
+    includeSelf: Boolean = true,
+) {
+    if (includeSelf) add(cls)
+    if (cls is DEnum) {
+        for (entry in cls.entries) {
+            for (nested in entry.classlikes) collectClasslikes(nested)
+        }
+    }
+    for (nested in cls.classlikes) collectClasslikes(nested)
+}
+
 /** Returns the type's name. Do not use [Documentable.name] as it won't include the outer class. */
 internal fun DClasslike.name() = dri.classNames!!
 
