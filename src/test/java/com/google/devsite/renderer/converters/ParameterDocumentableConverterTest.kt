@@ -1609,11 +1609,11 @@ internal class ParameterDocumentableConverterTest(private val displayLanguage: L
 
         javaOnly {
             assertThat(paramType.name()).isEqualTo("Integer")
-            "java/lang/Integer" in paramType.data.type.data.url
+            assertThat(paramType.data.type.data.url).contains("java/lang/Integer")
         }
         kotlinOnly {
             assertThat(paramType.name()).isEqualTo("Int")
-            "kotlin/kotlin/Int" in paramType.data.type.data.url
+            assertThat(paramType.data.type.data.url).contains("kotlin/-int")
         }
     }
 

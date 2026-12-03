@@ -418,7 +418,7 @@ internal class PackageDocumentableConverterTest(displayLanguage: Language) :
     }
 
     @Test
-    fun `Companion objects are documented in Java but not Kotlin because they're inlined`() {
+    fun `Only interesting companions are documented`() {
         val packageSummary =
             """
             |class Foo {
@@ -433,14 +433,9 @@ internal class PackageDocumentableConverterTest(displayLanguage: Language) :
                 .data
                 .content
 
-        assertThat("FooCompanion" in packageSummary.data.classes.items().map { it.name() })
-
-        kotlinOnly {
-            assertThat("Companion" !in packageSummary.data.classes.items().map { it.name() })
-        }
-        javaOnly {
-            assertThat("Companion" in packageSummary.data.classes.items().map { it.name() })
-        }
+        val objects = packageSummary.data.objects.items().map { it.name() }
+        assertThat(objects).contains("Foo.FooCompanion")
+        assertThat(objects).doesNotContain("Bar.Companion")
     }
 
     @Test

@@ -149,7 +149,7 @@ internal fun Projection.getNullability(
         is UnresolvedBound,
         is PrimitiveJavaType -> {
             // Java arrays are nullable; non-array primitives aren't
-            if (this is PrimitiveJavaType) if ("[" !in name) Nullability.JAVA_NEVER_NULL
+            if (this is PrimitiveJavaType) if ("[" !in name) return Nullability.JAVA_NEVER_NULL
             // This is the only case where annotations can override the normal nullability
             val annotations = injectedAnnotations + sourceSetIndependentAnnotations()
 

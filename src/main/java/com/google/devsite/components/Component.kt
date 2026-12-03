@@ -58,7 +58,7 @@ fun FlowContent.devsitePlatformSelector(platforms: List<Platform>) =
         .visit {
             this@devsitePlatformSelector.select {
                 multiple = true
-                platforms.map { platform ->
+                platforms.forEach { platform ->
                     option {
                         selected = true
                         value = platform.devsiteId()

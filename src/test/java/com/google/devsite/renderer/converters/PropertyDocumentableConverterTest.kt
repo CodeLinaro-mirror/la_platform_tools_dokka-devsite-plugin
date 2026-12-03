@@ -111,9 +111,9 @@ internal class PropertyDocumentableConverterTest(displayLanguage: Language) :
                 for (aType in listOfNotNull(typeJ, typeK)) {
                     assertThat(aType.nullable).isEqualTo(whichProp in "nulla, platform")
                     val annotations = aType.annotations
-                    assertThat(
-                        annotations.singleOrNull()?.name?.let { it in NULLABILITY_ANNOTATION_NAMES }
-                    )
+                    annotations.singleOrNull()?.name?.substringAfterLast('.')?.let {
+                        assertThat(it).isIn(NULLABILITY_ANNOTATION_NAMES)
+                    }
                     kotlinOnly {
                         // We've decided to hide all nullability annotations as-kotlin even if they
                         // are present in Kotlin source, because they should not be in kotlin source
@@ -390,7 +390,6 @@ internal class PropertyDocumentableConverterTest(displayLanguage: Language) :
         }
     }
 
-    /** Note: the desired behavior on `var protected set` is unclear */
     @Test
     fun `Val-Var verification`() {
         val module =
@@ -413,26 +412,23 @@ internal class PropertyDocumentableConverterTest(displayLanguage: Language) :
         fun kindOf(name: String) = module.detail(name).data.symbolKind
         val fullClassVal = kindOf("fullClassVal")
         val fullClassVar = kindOf("fullClassVar")
+        // Treated as a val because the setter can't be called externally
         val internalSetClassVar = kindOf("internalSetClassVar")
+        // Treated as a var because the setter can be called externally by child classes
         val protectedSetClassVar = kindOf("protectedSetClassVar")
         val fullTopVal = kindOf("fullTopVal")
         val fullTopVar = kindOf("fullTopVar")
         val internalSetTopVar = kindOf("internalSetTopVar")
 
-        val vals =
-            listOf(
-                fullClassVal,
-                internalSetClassVar,
-                protectedSetClassVar,
-                fullTopVal,
-                internalSetTopVar,
-            )
-        val vars = listOf(fullClassVar, fullTopVar)
+        val vals = listOf(fullClassVal, internalSetClassVar, fullTopVal, internalSetTopVar)
+        val vars = listOf(fullClassVar, fullTopVar, protectedSetClassVar)
 
-        for (shouldBeAVal in vals) assertThat(
-            shouldBeAVal == SymbolDetail.SymbolKind.READ_ONLY_PROPERTY
-        )
-        for (shouldBeAVar in vars) assertThat(shouldBeAVar == SymbolDetail.SymbolKind.PROPERTY)
+        for (shouldBeAVal in vals) {
+            assertThat(shouldBeAVal).isEqualTo(SymbolDetail.SymbolKind.READ_ONLY_PROPERTY)
+        }
+        for (shouldBeAVar in vars) {
+            assertThat(shouldBeAVar).isEqualTo(SymbolDetail.SymbolKind.PROPERTY)
+        }
     }
 
     @Test
