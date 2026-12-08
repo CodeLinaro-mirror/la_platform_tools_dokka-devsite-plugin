@@ -130,6 +130,7 @@ import org.jetbrains.dokka.transformers.documentation.DocumentableTransformer
  *
  * Transformations applied:
  * * Replaces `{@docRoot}` with `/`
+ * * Strips HTML comments (e.g. `<!--comment-->`)
  */
 class DocumentationContentsTransformer(private val tracer: Tracer) : DocumentableTransformer {
     override fun invoke(original: DModule, context: DokkaContext): DModule {
@@ -256,40 +257,61 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
     }
 
     private fun transform(documentationNode: DocumentationNode): DocumentationNode {
-        return documentationNode.copy(children = documentationNode.children.map(::transform))
+        return documentationNode.copy(children = documentationNode.children.mapNotNull(::transform))
     }
 
-    private fun transform(tagWrapper: TagWrapper): TagWrapper {
-        val newRoot = transform(tagWrapper.root)
-        if (newRoot == tagWrapper.root) return tagWrapper
+    /**
+     * Updates the [DocTag]s inside the [tagWrapper], returning the new wrapper.
+     *
+     * If the root [DocTag] is dropped and the wrapper doesn't have additional data, returns `null`
+     * to drop the wrapper.
+     */
+    private fun transform(tagWrapper: TagWrapper): TagWrapper? {
+        val transformedRoot = transform(tagWrapper.root)
+        if (transformedRoot == tagWrapper.root) return tagWrapper
+        // Create an empty root to use if the wrapper can't be dropped but there are no children.
+        val newRoot = transformedRoot ?: tagWrapper.root.copy(emptyList(), emptyMap())
         return when (tagWrapper) {
-            is Description -> tagWrapper.copy(root = newRoot)
-            is Author -> tagWrapper.copy(root = newRoot)
-            is Constructor -> tagWrapper.copy(root = newRoot)
+            // These wrappers have additional data or meaning besides the root.
             is Deprecated -> tagWrapper.copy(root = newRoot)
             is CustomTagWrapper -> tagWrapper.copy(root = newRoot)
-            is Param -> tagWrapper.copy(root = newRoot)
-            is Property -> tagWrapper.copy(root = newRoot)
             is Sample -> tagWrapper.copy(root = newRoot)
             is See -> tagWrapper.copy(root = newRoot)
             is Throws -> tagWrapper.copy(root = newRoot)
-            is Receiver -> tagWrapper.copy(root = newRoot)
-            is Return -> tagWrapper.copy(root = newRoot)
-            is Since -> tagWrapper.copy(root = newRoot)
             is Suppress -> tagWrapper.copy(root = newRoot)
-            is Version -> tagWrapper.copy(root = newRoot)
+            else -> {
+                // These wrappers have no data other than the root, so if the root was dropped the
+                // wrapper will be too.
+                transformedRoot ?: return null
+                when (tagWrapper) {
+                    is Description -> tagWrapper.copy(root = transformedRoot)
+                    is Author -> tagWrapper.copy(root = transformedRoot)
+                    is Constructor -> tagWrapper.copy(root = transformedRoot)
+                    is Param -> tagWrapper.copy(root = transformedRoot)
+                    is Property -> tagWrapper.copy(root = transformedRoot)
+                    is Receiver -> tagWrapper.copy(root = transformedRoot)
+                    is Return -> tagWrapper.copy(root = transformedRoot)
+                    is Since -> tagWrapper.copy(root = transformedRoot)
+                    is Version -> tagWrapper.copy(root = transformedRoot)
+                }
+            }
         }
     }
 
-    /** Updates the contents of the [docTag] and all of its children, returning the new tag. */
-    private fun transform(docTag: DocTag): DocTag {
+    /**
+     * Updates the contents of the [docTag] and all of its children, returning the new tag.
+     *
+     * If the contents of the tag are fully removed, returns `null` to drop the tag.
+     */
+    private fun transform(docTag: DocTag): DocTag? {
         if (docTag is Text && docTag.params["content-type"] == "html") {
-            // Replace the `{@docRoot}` tag
-            val newBody = docTag.body.handleDocRoot()
-            return if (newBody != docTag.body) {
-                docTag.copy(body = newBody)
-            } else {
-                docTag
+            // Remove any comments and replace the `{@docRoot}` tag
+            val newBody = docTag.body.replace(htmlCommentRegex, "").handleDocRoot()
+            return when {
+                newBody == docTag.body -> docTag
+                // Drop the tag if the contents have been completely removed
+                newBody.isBlank() -> null
+                else -> docTag.copy(body = newBody)
             }
         }
 
@@ -301,13 +323,81 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
                     else -> value
                 }
             }
-        val transformedChildren = docTag.children.map { transform(it) }
-
+        val transformedChildren = transformDocTagsMergingText(docTag.children)
         // If the children or params have been updated, copy them to a new doc tag
         return when {
             transformedChildren == docTag.children && transformedParams == docTag.params -> docTag
+            // Drop the tag is now empty, unless it is a cell in a table, since dropping these will
+            // shift the rest of the table.
+            transformedChildren.isEmpty() &&
+                docTag.children.isNotEmpty() &&
+                docTag !is Td &&
+                docTag !is Th -> null
             else -> docTag.copy(transformedChildren, transformedParams)
         }
+    }
+
+    /**
+     * Applies the [transform] function to every tag in [docTags]. If a tag is deleted ([transform]
+     * returns `null`) and the two surrounding tags are both [Text] with the same `params`, they are
+     * merged into a single [Text] tag.
+     */
+    private fun transformDocTagsMergingText(docTags: List<DocTag>): List<DocTag> {
+        return buildList {
+            // Track the last tag that was transformed into a non-null new tag
+            var prev: DocTag? = null
+            // Whether the last inspected tag was transformed into null
+            var lastWasSkipped = false
+            for (docTag in docTags) {
+                val transformedChild = transform(docTag)
+                if (transformedChild == null) {
+                    // This tag is dropped
+                    lastWasSkipped = true
+                    continue
+                } else if (
+                    // The last tag was deleted, check if the surrounding tags can be merged
+                    lastWasSkipped &&
+                        prev is Text &&
+                        transformedChild is Text &&
+                        prev.params == transformedChild.params
+                ) {
+                    // Merge the text tags, leaving the new version as the last processed tag
+                    prev = mergeTextTags(prev, transformedChild)
+                    lastWasSkipped = false
+                } else {
+                    // Add the last tag, and set the current as prev
+                    prev?.let { add(it) }
+                    prev = transformedChild
+                    lastWasSkipped = false
+                }
+            }
+            // Add the last tag to the list
+            prev?.let { add(it) }
+        }
+    }
+
+    /**
+     * Combines [first] and [second] into a single [Text] tag.
+     *
+     * It is assumed that the input tags have the same `params`.
+     */
+    private fun mergeTextTags(first: Text, second: Text): Text {
+        val hasWhitespace =
+            first.body.lastOrNull()?.isWhitespace() == true ||
+                second.body.firstOrNull()?.isWhitespace() == true
+        // Include only one space between the text bodies. Often both will have a space, but there
+        // shouldn't be two spaces in the final output.
+        val mergedBody =
+            if (hasWhitespace) {
+                first.body.trimEnd() + " " + second.body.trimStart()
+            } else {
+                first.body + second.body
+            }
+        return Text(
+            body = mergedBody,
+            children = first.children + second.children,
+            params = first.params,
+        )
     }
 
     /**
@@ -399,4 +489,7 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
     private fun String.handleDocRoot(): String {
         return replace("{@docRoot}", "/")
     }
+
+    /** Matches an HTML comment, including one split on multiple lines. */
+    private val htmlCommentRegex = Regex("""<!--.*?-->""", RegexOption.DOT_MATCHES_ALL)
 }

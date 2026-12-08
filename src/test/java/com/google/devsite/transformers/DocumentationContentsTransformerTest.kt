@@ -21,11 +21,15 @@ import com.google.devsite.testing.defaultPluginsConfiguration
 import org.jetbrains.dokka.model.Documentable
 import org.jetbrains.dokka.model.asPrintableTree
 import org.jetbrains.dokka.model.doc.CustomDocTag
+import org.jetbrains.dokka.model.doc.CustomTagWrapper
 import org.jetbrains.dokka.model.doc.DocTag
 import org.jetbrains.dokka.model.doc.DocumentationLink
 import org.jetbrains.dokka.model.doc.DocumentationNode
+import org.jetbrains.dokka.model.doc.Sample
+import org.jetbrains.dokka.model.doc.See
 import org.jetbrains.dokka.model.doc.TagWrapper
 import org.jetbrains.dokka.model.doc.Text
+import org.jetbrains.dokka.model.doc.Throws
 import org.junit.Test
 
 class DocumentationContentsTransformerTest : BaseTransformerTest() {
@@ -84,6 +88,212 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
         }
     }
 
+    @Test
+    fun `HTML comments are filtered out from java`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.java
+            package com.example;
+            /**
+              * <h1>Header<!--comment--></h1>
+              *
+              * <!--inline comment-->
+              *
+              * <p>Some normal text
+              * <!--comment
+              * spans
+              * multiple
+              * lines
+              * -->
+              *
+              * <!--another comment--> Inline<!--with text-->!
+             */
+            public class Foo {}
+            """
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                └─ Description
+                   ├─ H1(params={})
+                   │  └─ Text(body="Header", params={})
+                   └─ P(params={})
+                      └─ Text(body="Some normal text Inline!", params={})
+                """
+                    .trimIndent()
+            )
+        }
+    }
+
+    @Test
+    fun `HTML comments are filtered out from kotlin`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.kt
+            package com.example
+            /**
+              * # Header<!--comment-->
+              *
+              * <!--inline comment-->
+              *
+              * Some normal text
+              * <!--comment
+              * spans
+              * multiple
+              * lines
+              * -->
+              *
+              * <!--another comment--> Inline<!--with text-->!
+             */
+            class Foo
+            """
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                └─ Description
+                   ├─ H1(params={})
+                   │  └─ Text(body="Header", params={})
+                   ├─ P(params={})
+                   │  └─ Text(body="Some normal text", params={})
+                   └─ Text(body=" Inline!", params={content-type=html})
+                """
+                    .trimIndent()
+            )
+        }
+    }
+
+    @Test
+    fun `HTML comments are preserved inside of java code block`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.java
+            /**
+             * <pre>{@code
+             * <!--comment within code block-->
+             * <tag>xml contents</tag>
+             * }<pre>
+             */
+            public class Foo {}
+            """
+                .trimIndent()
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                └─ Description
+                   └─ Pre(params={lang=java})
+                      ├─ CodeBlock(params={lang=java})
+                      │  └─ Text(body="
+                <!--comment within code block-->
+                <tag>xml contents</tag>
+                ", params={})
+                      └─ Pre(params={lang=java})
+                """
+                    .trimIndent()
+            )
+        }
+    }
+
+    @Test
+    fun `HTML comments are preserved inside of kotlin code block`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.kt
+            /**
+             * ```xml
+             * <!--comment within code block-->
+             * <tag>xml contents</tag>
+             * ```
+             */
+            class Foo
+            """
+                .trimIndent()
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                └─ Description
+                   └─ CodeBlock(params={lang=xml})
+                      ├─ Text(body="<!--comment within code block-->", params={})
+                      ├─ Br(params={})
+                      └─ Text(body="<tag>xml contents</tag>", params={})
+                """
+                    .trimIndent()
+            )
+        }
+    }
+
+    @Test
+    fun `HTML comments are filtered from table`() {
+        testTransformer(
+            """
+            /src/test/pkg/Foo.java
+            /**
+             * <table><!--comment on table-->
+             *   <tr>
+             *     <th>header</th>
+             *     <th><!--comment on th--></th>
+             *   </tr>
+             *   <tr>
+             *     <td><!--comment on td--></td>
+             *     <td>data</td>
+             *   </tr>
+             * </table>
+             */
+            public class Foo {}
+            """
+                .trimIndent()
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                └─ Description
+                   └─ Table(params={})
+                      └─ TBody(params={})
+                         ├─ Tr(params={})
+                         │  ├─ Th(params={})
+                         │  │  └─ Text(body="header", params={})
+                         │  └─ Th(params={})
+                         └─ Tr(params={})
+                            ├─ Td(params={})
+                            └─ Td(params={})
+                               └─ Text(body="data", params={})
+                """
+                    .trimIndent()
+            )
+        }
+    }
+
+    @Test
+    fun `Tag wrappers with contents are preserved after filtering HTML comments`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.java
+            /**
+             * @param T <!--param comment-->
+             * @throws IllegalStateException <!--throws comment-->
+             */
+            public class Foo<T> {}
+            """
+                .trimIndent()
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                └─ Throws(name=java.lang.IllegalStateException, exceptionAddress=java.lang/IllegalStateException///PointingToDeclaration/)
+                """
+                    .trimIndent()
+            )
+        }
+    }
+
     /** Checks that the structure of the item's documentation is as expected. */
     private fun Documentable.assertDocumentationContents(expectedContents: String) {
         // Customize printing to reduce duplicate contents (the default includes an element's
@@ -94,6 +304,13 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                 .asPrintableTree { item ->
                     when (item) {
                         is DocumentationNode -> append("DocumentationNode")
+                        is CustomTagWrapper -> append("CustomTagWrapper(name=${item.name})")
+                        is Sample -> append("Sample(name=${item.name})")
+                        is See -> append("See(name=${item.name}, address=${item.address})")
+                        is Throws ->
+                            append(
+                                "Throws(name=${item.name}, exceptionAddress=${item.exceptionAddress})"
+                            )
                         is TagWrapper -> append(item.javaClass.simpleName)
                         is Text -> append("Text(body=\"${item.body}\", params=${item.params})")
                         is DocumentationLink ->
