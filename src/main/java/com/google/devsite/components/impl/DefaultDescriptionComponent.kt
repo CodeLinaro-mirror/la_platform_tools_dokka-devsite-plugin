@@ -259,7 +259,7 @@ internal data class DefaultDescriptionComponent(override val data: DescriptionCo
             if (state.terminate) {
                 break
             }
-            val link = tag.params["href"]?.handleDocRoot()
+            val link = tag.params["href"]
             val isHtml = tag.params["content-type"] == "html"
             when (tag) {
                 is Text ->
@@ -277,9 +277,7 @@ internal data class DefaultDescriptionComponent(override val data: DescriptionCo
                             +text.trimEnd().stripTemplate()
                             state.terminate = true
                         } else if (isHtml) {
-                            consumer.onTagContentUnsafe {
-                                raw(text.handleDocRoot().stripTemplate())
-                            }
+                            consumer.onTagContentUnsafe { raw(text.stripTemplate()) }
                         } else {
                             +text.stripTemplate()
                         }
@@ -287,7 +285,7 @@ internal data class DefaultDescriptionComponent(override val data: DescriptionCo
                         val text = tag.body.stripTemplate()
                         if (tag.children.isEmpty()) {
                             if (isHtml) {
-                                consumer.onTagContentUnsafe { raw(text.handleDocRoot()) }
+                                consumer.onTagContentUnsafe { raw(text) }
                             } else if (tag.body.contains(mathJaxDocTag)) {
                                 // Remove the MathJax doc tag and inject HTML to enable MathJax.
                                 consumer.onTagContentUnsafe { raw(mathJaxHtml) }
@@ -416,10 +414,6 @@ internal data class DefaultDescriptionComponent(override val data: DescriptionCo
                 is Caption -> TODO("Support this tag")
             }
         }
-    }
-
-    private fun String.handleDocRoot(): String {
-        return replace("{@docRoot}", "/")
     }
 
     private fun String.removeMathJax(): String {
