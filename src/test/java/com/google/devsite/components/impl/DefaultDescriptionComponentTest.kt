@@ -1485,6 +1485,36 @@ public void onCreate() {
             )
     }
 
+    @Test
+    fun `HTML comment inside of list does not break rendering`() {
+        val component =
+            """
+            |/**
+            | * <ul>
+            | *   <!-- comment -->
+            | *   <li>item 1
+            | *   <li>item 2
+            | * </ul>
+            | */
+            |public class Foo {}
+            """
+                .render(java = true)
+        val description = createHTML().body { component.description().render(this) }.trim()
+        // language=html
+        assertThat(description)
+            .isEqualTo(
+                """
+                <body>
+                  <ul>
+                    <li>item 1 </li>
+                    <li>item 2 </li>
+                  </ul>
+                </body>
+                """
+                    .trimIndent()
+            )
+    }
+
     private fun DModule.description(
         summary: Boolean = false,
         deprecation: String? = null,

@@ -20,6 +20,7 @@ import com.google.devsite.renderer.DocumentablesWrapper
 import com.google.devsite.renderer.MultiLanguageRenderer
 import com.google.devsite.transformers.ComposeTransformer
 import com.google.devsite.transformers.DocTagsForCheckedExceptionsTransformer
+import com.google.devsite.transformers.DocumentationContentsTransformer
 import com.google.devsite.transformers.PropagatedAnnotationsTransformer
 import com.google.devsite.transformers.PropagatedDocTagsTransformer
 import com.google.devsite.transformers.ResourceClassTransformer
@@ -81,6 +82,23 @@ class DevsitePlugin : DokkaPlugin() {
         CoreExtensions.documentableTransformer providing
             {
                 PropagatedDocTagsTransformer(getDevsiteConfiguration(it).tracer)
+            }
+    }
+
+    val documentationContentsTransformer by extending {
+        CoreExtensions.documentableTransformer providing
+            {
+                DocumentationContentsTransformer(getDevsiteConfiguration(it).tracer)
+            } order
+            {
+                // wait until hidden packages are filtered to transform documentation
+                after(hiddenPackageFilter)
+                // transform documentation before it is propagated to other elements
+                before(propagatedDocTagsTransformer)
+                // transform documentation before creating compose extras
+                before(composeTransformer)
+                // transform documentation before copying extensions
+                before(dokkaBase.extensionsExtractor)
             }
     }
 
