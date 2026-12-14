@@ -17,7 +17,9 @@
 package com.google.devsite.transformers
 
 import androidx.tracing.Tracer
+import com.google.devsite.util.CustomDocTags
 import com.google.devsite.util.trace
+import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
 import org.jetbrains.dokka.model.DAnnotation
 import org.jetbrains.dokka.model.DClass
 import org.jetbrains.dokka.model.DClasslike
@@ -131,6 +133,7 @@ import org.jetbrains.dokka.transformers.documentation.DocumentableTransformer
  * Transformations applied:
  * * Replaces `{@docRoot}` with `/`
  * * Strips HTML comments (e.g. `<!--comment-->`)
+ * * Extracts custom tags into [CustomDocTag]s.
  */
 class DocumentationContentsTransformer(private val tracer: Tracer) : DocumentableTransformer {
     override fun invoke(original: DModule, context: DokkaContext): DModule {
@@ -313,6 +316,8 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
                 newBody.isBlank() -> null
                 else -> docTag.copy(body = newBody)
             }
+        } else if (docTag is Text) {
+            return extractCustomDocTags(docTag)
         }
 
         val transformedParams =
@@ -334,6 +339,43 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
                 docTag !is Td &&
                 docTag !is Th -> null
             else -> docTag.copy(transformedChildren, transformedParams)
+        }
+    }
+
+    /** Pulls out any custom tags from the [text] into [CustomDocTag]s. */
+    private fun extractCustomDocTags(text: Text): DocTag {
+        val results = CustomDocTags.DOC_TAG_PATTERN.matcher(text.body).results().toList()
+        // If there are
+        if (results.isEmpty()) return text
+
+        // Index (exclusive) of the end of the last range that was added to the list
+        var lastCharIndex = 0
+        val splitTags = buildList {
+            for (match in results) {
+                // Pull out the chunk of text between [lastCharIndex] and the start of this match,
+                // and add it as a [Text] element.
+                val lastText = text.body.substring(lastCharIndex, match.start()).trimEnd()
+                if (lastText.isNotEmpty()) {
+                    add(Text(body = lastText, params = text.params))
+                }
+                lastCharIndex = match.end()
+
+                // Add the matched custom tag.
+                add(CustomDocTag(name = match.group(1)))
+            }
+            // Add the final chunk of text after the final match as a [Text] element.
+            val lastText = text.body.substring(lastCharIndex)
+            if (lastText.isNotEmpty()) {
+                add(Text(body = lastText, params = text.params))
+            }
+        }
+
+        // If multiple tags were pulled out, group them into one. MARKDOWN_ELEMENT_FILE_NAME is used
+        // in dokka to group tags together.
+        return if (splitTags.size > 1) {
+            CustomDocTag(name = MARKDOWN_ELEMENT_FILE_NAME, children = splitTags)
+        } else {
+            splitTags.single()
         }
     }
 
@@ -486,8 +528,12 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
         return ctor(children, params)
     }
 
+    /**
+     * Replaces the [CustomDocTags.DOC_ROOT] tag with `/`. This tag is handled differently than
+     * other custom tags because it is used within HTML links, not plain text.
+     */
     private fun String.handleDocRoot(): String {
-        return replace("{@docRoot}", "/")
+        return replace("{@${CustomDocTags.DOC_ROOT}}", "/")
     }
 
     /** Matches an HTML comment, including one split on multiple lines. */

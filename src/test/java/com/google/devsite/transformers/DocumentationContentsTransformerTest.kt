@@ -294,6 +294,38 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
         }
     }
 
+    @Test
+    fun `Extraction of simple custom doc tags`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.java
+            /**
+             * {@usesMathJax}
+             * Some {@text} with {@custom} {@doc} tags.
+             */
+            public class Foo {}
+            """
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                └─ Description
+                   └─ P(params={})
+                      └─ CustomDocTag(name=MARKDOWN_FILE, params={})
+                         ├─ CustomDocTag(name=usesMathJax, params={})
+                         ├─ Text(body=" Some", params={})
+                         ├─ CustomDocTag(name=text, params={})
+                         ├─ Text(body=" with", params={})
+                         ├─ CustomDocTag(name=custom, params={})
+                         ├─ CustomDocTag(name=doc, params={})
+                         └─ Text(body=" tags.", params={})
+                """
+                    .trimIndent()
+            )
+        }
+    }
+
     /** Checks that the structure of the item's documentation is as expected. */
     private fun Documentable.assertDocumentationContents(expectedContents: String) {
         // Customize printing to reduce duplicate contents (the default includes an element's

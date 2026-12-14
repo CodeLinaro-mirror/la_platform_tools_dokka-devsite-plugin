@@ -17,6 +17,7 @@
 package com.google.devsite.components.impl
 
 import com.google.devsite.components.DescriptionComponent
+import com.google.devsite.util.CustomDocTags
 import kotlinx.html.DIV
 import kotlinx.html.DL
 import kotlinx.html.FlowContent
@@ -264,10 +265,7 @@ internal data class DefaultDescriptionComponent(override val data: DescriptionCo
             when (tag) {
                 is Text ->
                     if (data.summary) {
-                        // Remove the MathJax tag. The HTML doesn't need to be injected here because
-                        // it
-                        // will be injected for the detail component.
-                        val text = tag.body.removeMathJax().stripTemplate()
+                        val text = tag.body.stripTemplate()
                         // If there is a sentence-end, break on the first
                         val matches = text.matchPeriodSpaceNonLowercase()
                         if (matches.isNotEmpty()) {
@@ -286,10 +284,6 @@ internal data class DefaultDescriptionComponent(override val data: DescriptionCo
                         if (tag.children.isEmpty()) {
                             if (isHtml) {
                                 consumer.onTagContentUnsafe { raw(text) }
-                            } else if (tag.body.contains(mathJaxDocTag)) {
-                                // Remove the MathJax doc tag and inject HTML to enable MathJax.
-                                consumer.onTagContentUnsafe { raw(mathJaxHtml) }
-                                +text.removeMathJax()
                             } else {
                                 +text
                             }
@@ -353,6 +347,14 @@ internal data class DefaultDescriptionComponent(override val data: DescriptionCo
                     }
                 is BlockQuote -> blockQuote { renderTags(tag.children, state) }
                 is CustomDocTag -> {
+                    when (tag.name) {
+                        // Inject HTML to enable MathJax on the detail element
+                        CustomDocTags.USES_MATH_JAX.tag -> {
+                            if (!data.summary) {
+                                consumer.onTagContentUnsafe { raw(mathJaxHtml) }
+                            }
+                        }
+                    }
                     renderTags(tag.children, state)
                 }
                 is Var -> htmlVar { renderTags(tag.children, state) }
@@ -414,10 +416,6 @@ internal data class DefaultDescriptionComponent(override val data: DescriptionCo
                 is Caption -> TODO("Support this tag")
             }
         }
-    }
-
-    private fun String.removeMathJax(): String {
-        return replace(mathJaxDocTag, "")
     }
 
     private fun FlowOrPhrasingContent.renderDocumentationLink(
