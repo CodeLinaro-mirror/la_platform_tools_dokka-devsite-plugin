@@ -295,7 +295,27 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
                 lastCharIndex = match.end()
 
                 // Add the matched custom tag.
-                add(CustomDocTag(name = match.group(1)))
+                val name = match.group(1)
+                val body = match.group(2)
+                val children =
+                    body?.let {
+                        // If there are leading/trailing spaces, move them from the surrounding text
+                        // tags into the custom tag. This way, they'll be displayed if the contents
+                        // of this tag are displayed as-is, but if the contents are transformed,
+                        // there won't be extra spaces.
+                        val hasPrecedingSpace =
+                            text.body.getOrNull(match.start() - 1)?.isWhitespace() ?: false
+                        val hasFollowingSpace =
+                            text.body.getOrNull(lastCharIndex)?.isWhitespace() ?: false
+                        val initialSpace = if (hasPrecedingSpace) " " else ""
+                        val finalSpace = if (hasFollowingSpace) " " else ""
+                        // Remove the following space from the next chunk of text
+                        if (hasFollowingSpace) {
+                            lastCharIndex += 1
+                        }
+                        listOf(Text(body = initialSpace + body + finalSpace))
+                    } ?: emptyList()
+                add(CustomDocTag(name = name, children = children))
             }
             // Add the final chunk of text after the final match as a [Text] element.
             val lastText = text.body.substring(lastCharIndex)

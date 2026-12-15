@@ -56,24 +56,19 @@ internal fun processImports(sample: SampleSnippet): String {
     return "\n" + filteredImports.joinToString(separator = "\n") { "import $it" } + "\n\n"
 }
 
-/** Resolves a javadoc `{@sample path/to/file.javaOrXml}`. Takes Text, returns <pre><code>. */
+/**
+ * Resolves a javadoc `{@sample path/to/file.javaOrXml name}`. Takes [Text], assumed to contain the
+ * `path/to/file.javaOrXml name` portion. Returns the sample code in a [Pre] tag.
+ */
 internal fun convertTextToJavadocSample(block: Text, samples: Set<File>): Pre {
     val sampleLine =
         block.body
             .trim()
-            .removePrefix("{")
-            .removeSuffix("}")
             // Upstream inserts "*"s on line breaks within the { }
             .split(" ")
             .filter { it.isNotEmpty() && it != "*" }
-    if (sampleLine[0] != "@sample") {
-        throw RuntimeException(
-            "invalid first line of " +
-                "purported sample block: \"${sampleLine[0]}\"; expected to be \"@sample\""
-        )
-    }
-    val filePath = sampleLine[1]
-    val whatSamples = sampleLine[2]
+    val filePath = sampleLine[0]
+    val whatSamples = sampleLine[1]
     val sampleFiles = samples.allFiles()
     var resolvedFile = sampleFiles.filter { it.absolutePath.contains(filePath) }
     // When we run tests in dackka, we use androidx source jars from prebuilts, but cannot get

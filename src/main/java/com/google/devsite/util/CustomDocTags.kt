@@ -92,13 +92,20 @@ import org.jetbrains.dokka.model.doc.Var
 /** Known names of [org.jetbrains.dokka.model.doc.CustomDocTag]s used by dackka clients. */
 enum class CustomDocTags(val tag: String) {
     DOC_ROOT("docRoot"),
-    USES_MATH_JAX("usesMathJax");
+    USES_MATH_JAX("usesMathJax"),
+    SAMPLE("sample");
 
     override fun toString() = tag
 
     companion object {
-        /** Regex to parse usages custom doc tags. Group 1 is the name of the tag. */
-        val DOC_TAG_PATTERN = Regex("\\{@([a-z][A-z]+)}").toPattern()
+        /**
+         * Regex to parse usages custom doc tags, of the form `{@tag}` or `{@tag contents}`.
+         *
+         * Group 1 is the name of the tag. Group 2 is the contents of the tag, which may or may not
+         * exist.
+         */
+        val DOC_TAG_PATTERN =
+            Regex("\\{@([a-z][A-z]+)(?: (.*))?}", RegexOption.DOT_MATCHES_ALL).toPattern()
     }
 }
 
@@ -106,7 +113,7 @@ enum class CustomDocTags(val tag: String) {
  * Copies the tag, replacing the existing children with [children] and existing params with
  * [params].
  */
-fun DocTag.copy(children: List<DocTag>, params: Map<String, String>): DocTag {
+fun DocTag.copy(children: List<DocTag>, params: Map<String, String> = this.params): DocTag {
     val ctor =
         when (this) {
             is A -> ::A

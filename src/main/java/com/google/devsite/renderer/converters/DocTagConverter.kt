@@ -45,6 +45,8 @@ import com.google.devsite.renderer.impl.DocumentablesHolder
 import com.google.devsite.renderer.impl.paths.FilePathProvider
 import com.google.devsite.strictSingleOrNull
 import com.google.devsite.util.ComposeProperties
+import com.google.devsite.util.CustomDocTags
+import com.google.devsite.util.copy
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.dokka.DokkaConfiguration
@@ -89,6 +91,7 @@ import org.jetbrains.dokka.model.doc.Author
 import org.jetbrains.dokka.model.doc.CodeBlock
 import org.jetbrains.dokka.model.doc.CodeInline
 import org.jetbrains.dokka.model.doc.Constructor
+import org.jetbrains.dokka.model.doc.CustomDocTag
 import org.jetbrains.dokka.model.doc.CustomTagWrapper
 import org.jetbrains.dokka.model.doc.Deprecated
 import org.jetbrains.dokka.model.doc.Description
@@ -849,11 +852,12 @@ internal class DocTagConverter(
                     if (!it.belongsInDescriptionOf(this)) return@forEach
                     it.children.forEach { child ->
                         try {
-                            recursivelyConsiderPsAndTextsForSamples(
-                                child,
-                                components,
-                                // All samples are assumed to be in common
-                                docsHolder.commonSourceSet.samples,
+                            components.add(
+                                extractJavaSamples(
+                                    child,
+                                    // All samples are assumed to be in common
+                                    docsHolder.commonSourceSet.samples,
+                                )
                             )
                         } catch (e: Exception) {
                             throw RuntimeException(
@@ -870,7 +874,7 @@ internal class DocTagConverter(
                 is Author -> {
                     if ("#@sample" in it.text()) {
                         for (childTag in it.children) {
-                            recursivelyConsiderPsAndTextsForSamples(
+                            extractSamples(
                                 childTag,
                                 components,
                                 // All samples are assumed to be in common
@@ -1014,49 +1018,37 @@ internal class DocTagConverter(
      * Searches the [root] recursively for @sample tags. Adds both any non-samples elements and
      * samples to the [components].
      *
-     * Searches for both Java-style samples, of the format `{@sample path name}` and Kotlin-style
-     * samples, which have been updated in a pre-processing step to be contained within `@author`
-     * tags to work around a parsing issue(see b/427708573).
+     * Searches for Kotlin-style samples (`#@sample identifier`), which have been updated in a
+     * pre-processing step to be contained within `@author` tags to work around a parsing issue (see
+     * b/427708573). Also calls [extractJavaSamples] to search for Java-style samples.
      */
-    private fun Documentable.recursivelyConsiderPsAndTextsForSamples(
+    private fun Documentable.extractSamples(
         root: DocTag,
         components: MutableList<DocTag>,
         samples: Set<File>,
     ) {
-        if ("@sample" !in root.text() || root.explicitlyBanLookingForSamples()) {
-            components.add(root)
+        if ("#@sample" !in root.text() || root.explicitlyBanLookingForSamples()) {
+            components.add(extractJavaSamples(root, samples))
             return
         }
         when (root) {
             is Text -> {
-                // Handle Java samples tags (of the format `{@sample path name}`) differently from
-                // Kotlin samples tags (`@sample identifier`)
-                if ("{@sample" in root.body) {
-                    val parts = root.body.split("{", "}")
-                    for (part in parts) {
-                        if ("@sample" !in part) {
-                            if (part.isNotBlank()) components.add(Text(part.trim()))
-                        } else
-                            components.add(convertTextToJavadocSample(Text(part.trim()), samples))
-                    }
-                } else {
-                    // Find the sample name, and add any additional text as its own component.
-                    val nameAndAdditionalText = root.body.substringAfter("@sample").trimStart()
-                    val name = nameAndAdditionalText.substringBefore(" ").removeSuffix("()")
-                    getSampleComponent(name)?.let { sample -> components.add(sample) }
-                    val additionalText =
-                        nameAndAdditionalText.substringAfter(
-                            delimiter = " ",
-                            missingDelimiterValue = "",
-                        )
-                    if (additionalText.isNotEmpty()) {
-                        components.add(Text(additionalText))
-                    }
+                // Find the sample name, and add any additional text as its own component.
+                val nameAndAdditionalText = root.body.substringAfter("@sample").trimStart()
+                val name = nameAndAdditionalText.substringBefore(" ").removeSuffix("()")
+                getSampleComponent(name)?.let { sample -> components.add(sample) }
+                val additionalText =
+                    nameAndAdditionalText.substringAfter(
+                        delimiter = " ",
+                        missingDelimiterValue = "",
+                    )
+                if (additionalText.isNotEmpty()) {
+                    components.add(Text(additionalText))
                 }
             }
             is P -> {
                 for (child in root.children) {
-                    recursivelyConsiderPsAndTextsForSamples(child, components, samples)
+                    extractSamples(child, components, samples)
                 }
             }
             // Having non-text components on the same line as a samples is not supported
@@ -1064,8 +1056,40 @@ internal class DocTagConverter(
         }
     }
 
+    /**
+     * Searches the [root] recursively for Java-style samples (`@sample path name`), which have been
+     * extracted into [CustomDocTag]s.
+     *
+     * Returns the [root] tag transformed to replace the samples tags.
+     */
+    private fun extractJavaSamples(root: DocTag, samples: Set<File>): DocTag {
+        return if (root.isCustomSample()) {
+            convertTextToJavadocSample(root.children.single() as Text, samples)
+        } else if (root.hasCustomSample()) {
+            // Continue searching for samples.
+            root.copy(children = root.children.map { extractJavaSamples(it, samples) })
+        } else {
+            // This tag does not contain any samples, stop recursion.
+            root
+        }
+    }
+
+    /** Whether this is a sample tag. */
+    private fun DocTag.isCustomSample(): Boolean {
+        return this is CustomDocTag && name == CustomDocTags.SAMPLE.tag
+    }
+
+    /** Whether the element or any of its children (recursively) are sample tags. */
+    private fun <T> T.hasCustomSample(): Boolean where T : DocTag, T : WithChildren<DocTag> {
+        return isCustomSample() || children.any { it.hasCustomSample() }
+    }
+
     private fun WithChildren<DocTag>.text(): String {
-        return if (this is Text) this.body else children.joinToString(" ") { it.text() }
+        return when (this) {
+            is Text -> body
+            is CustomDocTag -> "{@$name ${children.joinToString(" ") { it.text() }}}"
+            else -> children.joinToString(" ") { it.text() }
+        }
     }
 
     private fun description(

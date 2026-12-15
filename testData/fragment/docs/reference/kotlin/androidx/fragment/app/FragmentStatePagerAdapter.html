@@ -68,8 +68,8 @@
     <p>This version of the pager is more useful when there are a large number of pages, working more like a list view. When pages are not visible to the user, their entire fragment may be destroyed, only keeping the saved state of that fragment. This allows the pager to hold on to much less memory associated with each visited page as compared to <code><a href="/reference/kotlin/androidx/fragment/app/FragmentPagerAdapter.html">FragmentPagerAdapter</a></code> at the cost of potentially more overhead when switching between pages. </p>
     <p>When using FragmentPagerAdapter the host ViewPager must have a valid ID set.</p>
     <p>Subclasses only need to implement <code><a href="/reference/kotlin/androidx/fragment/app/FragmentStatePagerAdapter.html#getItem(int)">getItem</a></code> and <code><a href="https://developer.android.com/reference/androidx/viewpager/widget/PagerAdapter.html#getCount--">getCount</a></code> to have a working adapter. </p>
-Here is an example implementation of a pager containing fragments of lists:
-    <pre class="prettyprint lang-java">
+    <p>Here is an example implementation of a pager containing fragments of lists:
+      <pre class="prettyprint lang-java">
 public class FragmentStatePagerSupport extends FragmentActivity {
     static final int NUM_ITEMS = 10;
 
@@ -174,8 +174,9 @@ public class FragmentStatePagerSupport extends FragmentActivity {
     }
 }
 </pre>
-The <code>R.layout.fragment_pager</code>resource of the top-level fragment is:
-    <pre class="prettyprint lang-xml">
+    </p>
+    <p>The <code>R.layout.fragment_pager</code> resource of the top-level fragment is:
+      <pre class="prettyprint lang-xml">
 &lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
               android:orientation=&quot;vertical&quot; android:padding=&quot;4dip&quot;
               android:gravity=&quot;center_horizontal&quot;
@@ -203,8 +204,9 @@ The <code>R.layout.fragment_pager</code>resource of the top-level fragment is:
     &lt;/LinearLayout&gt;
 &lt;/LinearLayout&gt;
 </pre>
-The <code>R.layout.fragment_pager_list</code>resource containing each individual fragment's layout is:
-    <pre class="prettyprint lang-xml">
+    </p>
+    <p>The <code>R.layout.fragment_pager_list</code> resource containing each individual fragment's layout is:
+      <pre class="prettyprint lang-xml">
 &lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
               android:orientation=&quot;vertical&quot;
               android:layout_width=&quot;match_parent&quot;
@@ -242,6 +244,7 @@ The <code>R.layout.fragment_pager_list</code>resource containing each individual
 
 &lt;/LinearLayout&gt;
 </pre>
+    </p>
     <h2 id="summary-section">Summary</h2>
     <div class="devsite-table-wrapper">
       <table class="responsive">
