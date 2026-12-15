@@ -83,31 +83,11 @@ import org.jetbrains.dokka.model.properties.ExtraProperty
 import org.jetbrains.dokka.model.properties.PropertyContainer
 import org.jetbrains.dokka.model.properties.WithExtraProperties
 
-/** For use when generating error messages. Is slow. */
-internal fun <T> T.getErrorLocation(
-    sourceSet: DokkaConfiguration.DokkaSourceSet = getExpectOrCommonSourceSet()
-): String where T : WithSources, T : Documentable {
-    val sourceFilePath: String = this.sources[sourceSet]!!.path
-    if (".tmp" in sourceFilePath) return "Error occurred in an unreadable temporary file!"
-    val index = this.sources[sourceSet]!!.computeLineNumber()
-    if (index != null) return "$sourceFilePath:$index"
-    // If this happens, we should probably file an upstream bug.
-    return "$sourceFilePath:UnknownLine"
-}
-
 // Due to https://github.com/Kotlin/dokka/issues/4022, we want to never use DClasslike.companion
 internal fun DClasslike.companion() =
     if (this is WithCompanion)
         this.classlikes.filterIsInstance<DObject>().singleOrNull { it.name == this.companion?.name }
     else null
-
-@JvmName("This is internal and will never be used from JVM")
-internal fun Documentable.getErrorLocation() =
-    if (this is WithSources) {
-        this.getErrorLocation()
-    } else {
-        "File location could not be determined."
-    }
 
 /** Recursively expands all children. */
 internal val <T> WithChildren<T>.explodedChildren: List<T>

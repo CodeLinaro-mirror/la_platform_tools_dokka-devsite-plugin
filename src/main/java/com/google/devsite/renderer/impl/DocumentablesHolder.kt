@@ -16,7 +16,6 @@
 
 package com.google.devsite.renderer.impl
 
-import com.google.devsite.className
 import com.google.devsite.renderer.Language
 import com.google.devsite.renderer.converters.IsSynthetic
 import com.google.devsite.renderer.converters.SourceProperty
@@ -25,7 +24,6 @@ import com.google.devsite.renderer.converters.explodedClasslikes
 import com.google.devsite.renderer.converters.explodedNestedClasslikes
 import com.google.devsite.renderer.converters.filterOutJvmSynthetic
 import com.google.devsite.renderer.converters.functionSignatureComparator
-import com.google.devsite.renderer.converters.getErrorLocation
 import com.google.devsite.renderer.converters.getExpectOrCommonSourceSet
 import com.google.devsite.renderer.converters.gettersAndSetters
 import com.google.devsite.renderer.converters.isExceptionClass
@@ -37,7 +35,7 @@ import com.google.devsite.renderer.converters.withJavaSynthetic
 import com.google.devsite.util.ClassVersionMetadata
 import com.google.devsite.util.LibraryMetadata
 import com.google.devsite.util.LockingExternalDocumentableProvider
-import java.util.Locale
+import com.google.devsite.util.printWarningFor
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -80,7 +78,6 @@ import org.jetbrains.dokka.model.UnresolvedBound
 import org.jetbrains.dokka.model.Void
 import org.jetbrains.dokka.model.WithGenerics
 import org.jetbrains.dokka.model.WithSources
-import org.jetbrains.dokka.model.doc.NamedTagWrapper
 import org.jetbrains.dokka.model.doc.TagWrapper
 import org.jetbrains.dokka.model.properties.PropertyContainer
 import org.jetbrains.dokka.plugability.DokkaContext
@@ -608,17 +605,12 @@ internal class DocumentablesHolder(
         brokenDocTag: TagWrapper? = null,
         additionalContext: String = "",
     ) {
-        var containingInfo = ""
-        if (brokenDocTag != null) {
-            var tagName = brokenDocTag.className
-            // we want Params to show up as `@param` with a lowercase p.
-            if (baseMessage.endsWith("@")) tagName = tagName?.lowercase(Locale.getDefault())
-            containingInfo += tagName
-            if (brokenDocTag is NamedTagWrapper) containingInfo += " ${brokenDocTag.name}"
-        }
-        containingInfo += " in ${documentableWithError.className} ${documentableWithError.name}"
-        val location =
-            containingDocumentable?.getErrorLocation() ?: documentableWithError.getErrorLocation()
-        logger.warn("$location $baseMessage$containingInfo$additionalContext")
+        logger.printWarningFor(
+            baseMessage,
+            documentableWithError,
+            containingDocumentable,
+            brokenDocTag,
+            additionalContext,
+        )
     }
 }
