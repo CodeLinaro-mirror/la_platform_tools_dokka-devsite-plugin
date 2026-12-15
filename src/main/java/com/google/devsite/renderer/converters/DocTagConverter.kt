@@ -1008,12 +1008,6 @@ internal class DocTagConverter(
         )
     }
 
-    /** annotation-sampled and SampledAnnotationDetector */
-    private fun DocTag.explicitlyBanLookingForSamples() =
-        "Functions referenced with @sample are annotated with @Sampled" in text() ||
-            "Denotes that the annotated function is considered a sample function" in text() ||
-            "that functions referred to from KDoc with a @sample tag are annotated" in text()
-
     /**
      * Searches the [root] recursively for @sample tags. Adds both any non-samples elements and
      * samples to the [components].
@@ -1027,7 +1021,7 @@ internal class DocTagConverter(
         components: MutableList<DocTag>,
         samples: Set<File>,
     ) {
-        if ("#@sample" !in root.text() || root.explicitlyBanLookingForSamples()) {
+        if ("#@sample" !in root.text()) {
             components.add(extractJavaSamples(root, samples))
             return
         }
