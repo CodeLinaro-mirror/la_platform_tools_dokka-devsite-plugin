@@ -89,6 +89,38 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
     }
 
     @Test
+    fun `docRoot is warned on for markdown link in kotlin`() {
+        testTransformer(
+            """
+                /src/com/sample/Foo.kt
+                package com.example
+                /**
+                 * Click [here]({@docRoot}guide)
+                 */
+                class Foo
+            """,
+            expectedWarnings =
+                listOf(
+                    "/src/com/sample/Foo.kt:5 'docRoot' can only be used within HTML links (<a>) in DClass Foo"
+                ),
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                └─ Description
+                   └─ P(params={})
+                      └─ CustomDocTag(name=MARKDOWN_FILE, params={})
+                         ├─ Text(body="Click", params={})
+                         ├─ CustomDocTag(name=docRoot, params={})
+                         └─ Text(body="guide", params={})
+                """
+                    .trimIndent()
+            )
+        }
+    }
+
+    @Test
     fun `HTML comments are filtered out from java`() {
         testTransformer(
             """
@@ -304,7 +336,13 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
              * Some {@text} with {@custom} {@doc} tags.
              */
             public class Foo {}
-            """
+            """,
+            expectedWarnings =
+                listOf(
+                    "/src/com/sample/Foo.java:5 Unknown doc tag 'text' in DClass Foo",
+                    "/src/com/sample/Foo.java:5 Unknown doc tag 'custom' in DClass Foo",
+                    "/src/com/sample/Foo.java:5 Unknown doc tag 'doc' in DClass Foo",
+                ),
         ) { dModule ->
             val fooClass = dModule.packages[0].classlikes.single()
             fooClass.assertDocumentationContents(
@@ -337,7 +375,9 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
               * {@sample path/to/sample.java name}
               */
              public class Foo {}
-             """
+             """,
+            expectedWarnings =
+                listOf("/src/com/sample/Foo.java:6 Unknown doc tag 'custom' in DClass Foo"),
         ) { dModule ->
             val fooClass = dModule.packages[0].classlikes.single()
             fooClass.assertDocumentationContents(
@@ -357,6 +397,35 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                     .trimIndent()
             )
         }
+    }
+
+    @Test
+    fun `Warnings for invalid doc tags on elements without sources are correct`() {
+        testTransformer(
+            """
+                /src/com/sample/Foo.java
+                package com.sample;
+                public class Foo {
+                    /**
+                     * @param i parameter docs with {@invalid tag}
+                     */
+                    public void foo(int i) {}
+                }
+
+                /src/com/sample/package-info.java
+                /**
+                 * Package docs with {@invalid tag}
+                 */
+                package com.sample;
+            """,
+            expectedWarnings =
+                listOf(
+                    // Warning ends up logged for the parameter and function
+                    "/src/com/sample/Foo.java:6 Unknown doc tag 'invalid' in DParameter i",
+                    "/src/com/sample/Foo.java:6 Unknown doc tag 'invalid' in DFunction foo",
+                    "File location could not be determined. Unknown doc tag 'invalid' in DPackage com.sample",
+                ),
+        ) {}
     }
 
     /** Checks that the structure of the item's documentation is as expected. */

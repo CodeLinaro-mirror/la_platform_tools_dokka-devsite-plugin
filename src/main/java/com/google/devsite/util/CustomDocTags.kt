@@ -16,6 +16,8 @@
 
 package com.google.devsite.util
 
+import org.jetbrains.dokka.model.Documentable
+import org.jetbrains.dokka.model.WithSources
 import org.jetbrains.dokka.model.doc.A
 import org.jetbrains.dokka.model.doc.B
 import org.jetbrains.dokka.model.doc.Big
@@ -88,12 +90,14 @@ import org.jetbrains.dokka.model.doc.Tt
 import org.jetbrains.dokka.model.doc.U
 import org.jetbrains.dokka.model.doc.Ul
 import org.jetbrains.dokka.model.doc.Var
+import org.jetbrains.dokka.utilities.DokkaLogger
 
 /** Known names of [org.jetbrains.dokka.model.doc.CustomDocTag]s used by dackka clients. */
 enum class CustomDocTags(val tag: String) {
     DOC_ROOT("docRoot"),
     USES_MATH_JAX("usesMathJax"),
-    SAMPLE("sample");
+    SAMPLE("sample"),
+    INHERIT_DOC("inheritDoc");
 
     override fun toString() = tag
 
@@ -106,6 +110,33 @@ enum class CustomDocTags(val tag: String) {
          */
         val DOC_TAG_PATTERN =
             Regex("\\{@([a-z][A-z]+)(?: (.*))?}", RegexOption.DOT_MATCHES_ALL).toPattern()
+
+        val ALL_KNOWN_TAGS = entries.map { it.tag }
+
+        /**
+         * Checks that the parsed doc tag [name] is valid. The [documentable] and [withSources]
+         * describe the context where the tag was used.
+         */
+        context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
+        fun warnOnInvalidDocTag(name: String) {
+            val message =
+                if (name !in ALL_KNOWN_TAGS) {
+                    "Unknown doc tag '$name'"
+                } else {
+                    // Warn on misused known tags
+                    when (name) {
+                        DOC_ROOT.tag -> "'$name' can only be used within HTML links (<a>)"
+                        INHERIT_DOC.tag ->
+                            "Invalid usage of '$name' (only valid for overriding Java elements)"
+                        else -> return
+                    }
+                }
+            logger.printWarningFor(
+                message,
+                documentableWithError = documentable,
+                containingDocumentable = withSources as? Documentable,
+            )
+        }
     }
 }
 

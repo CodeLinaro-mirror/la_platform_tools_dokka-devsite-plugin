@@ -1464,10 +1464,13 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
                 .render()
                 .documentation()
 
-        val expectedWarning =
-            "WARN: SRC_DIR/main/kotlin/androidx/example/Test.kt:6 Could not understand @see tag " +
-                "`{@link Foo}` in DClass Foo"
-        assertThat(logs).containsExactly(expectedWarning)
+        val expectedWarnings =
+            listOf(
+                "WARN: SRC_DIR/main/kotlin/androidx/example/Test.kt:6 Could not understand @see tag " +
+                    "`{@link Foo}` in DClass Foo",
+                "WARN: SRC_DIR/main/kotlin/androidx/example/Test.kt:6 Unknown doc tag 'link' in DClass Foo",
+            )
+        assertThat(logs).containsAtLeastElementsIn(expectedWarnings)
 
         // Tag is parsed as an empty link
         val see = (documentation.last() as LinkDescriptionSummaryList).single()

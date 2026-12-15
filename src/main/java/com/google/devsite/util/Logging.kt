@@ -33,6 +33,11 @@ internal fun DokkaLogger.printWarningFor(
     brokenDocTag: TagWrapper? = null,
     additionalContext: String = "",
 ) {
+    // Skip printing the warning for a synthetic element
+    val location =
+        containingDocumentable?.getErrorLocation()
+            ?: documentableWithError.getErrorLocation()
+            ?: return
     var containingInfo = ""
     if (brokenDocTag != null) {
         var tagName = brokenDocTag.className
@@ -42,26 +47,24 @@ internal fun DokkaLogger.printWarningFor(
         if (brokenDocTag is NamedTagWrapper) containingInfo += " ${brokenDocTag.name}"
     }
     containingInfo += " in ${documentableWithError.className} ${documentableWithError.name}"
-    val location =
-        containingDocumentable?.getErrorLocation() ?: documentableWithError.getErrorLocation()
     warn("$location $baseMessage$containingInfo$additionalContext")
 }
 
-@JvmName("This is internal and will never be used from JVM")
-internal fun Documentable.getErrorLocation() =
-    if (this is WithSources) {
-        this.getErrorLocation()
-    } else {
-        "File location could not be determined."
-    }
-
-/** For use when generating error messages. Is slow. */
-internal fun <T> T.getErrorLocation(
+/**
+ * For use when generating error messages. Is slow. Returns `null` if the [Documentable] is
+ * [WithSources] but the file location could not be determined, which indicates the element is
+ * synthetic.
+ */
+internal fun Documentable.getErrorLocation(
     sourceSet: DokkaConfiguration.DokkaSourceSet = getExpectOrCommonSourceSet()
-): String where T : WithSources, T : Documentable {
-    val sourceFilePath: String = this.sources[sourceSet]!!.path
+): String? {
+    // If this isn't WithSources, it is expected that there is no file location
+    if (this !is WithSources) return "File location could not be determined."
+    // If this is WithSources, no file location indicates it is synthetic
+    val sourceLocation = sources[sourceSet] ?: return null
+    val sourceFilePath: String = sourceLocation.path
     if (".tmp" in sourceFilePath) return "Error occurred in an unreadable temporary file!"
-    val index = this.sources[sourceSet]!!.computeLineNumber()
+    val index = sourceLocation.computeLineNumber()
     if (index != null) return "$sourceFilePath:$index"
     // If this happens, we should probably file an upstream bug.
     return "$sourceFilePath:UnknownLine"

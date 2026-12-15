@@ -16,6 +16,7 @@
 
 package com.google.devsite.transformers
 
+import com.google.common.truth.Truth.assertThat
 import com.google.devsite.testing.ConverterTestBase
 import org.jetbrains.dokka.DokkaConfigurationImpl
 import org.jetbrains.dokka.PluginConfigurationImpl
@@ -30,7 +31,13 @@ import org.jetbrains.dokka.utilities.LoggingLevel
  * [org.jetbrains.dokka.transformers.documentation.DocumentableTransformer]s.
  */
 abstract class BaseTransformerTest :
-    BaseAbstractTest(TestLogger(DokkaConsoleLogger(LoggingLevel.WARN))) {
+    BaseAbstractTest(
+        TestLogger(
+            DokkaConsoleLogger(LoggingLevel.WARN) {
+                // Skip printing the message to stdout
+            }
+        )
+    ) {
 
     /** The configuration to use in tests if an override is not provided to [testTransformer]. */
     protected abstract val defaultConfiguration: DokkaConfigurationImpl
@@ -56,11 +63,12 @@ abstract class BaseTransformerTest :
 
     /**
      * Runs a [test] for the resultant module from transforming the [source] code based on the
-     * [configuration].
+     * [configuration]. Checks that the logged warnings match [expectedWarnings].
      */
     fun testTransformer(
         source: String,
         configuration: DokkaConfigurationImpl = defaultConfiguration,
+        expectedWarnings: List<String> = emptyList(),
         test: (DModule) -> Unit,
     ) {
         testInline(
@@ -71,5 +79,14 @@ abstract class BaseTransformerTest :
         ) {
             documentablesTransformationStage = test
         }
+
+        // Strip tmp directories from source paths to check logs consistently.
+        assertThat(logger.warnMessages.map { it.replace(VAR_PATH_REGEX, "/src/") })
+            .containsExactlyElementsIn(expectedWarnings)
+    }
+
+    companion object {
+        /** Regex matching the temporary file path used for test sources. */
+        private val VAR_PATH_REGEX = "/(var|tmp)/.*/src/".toRegex()
     }
 }
