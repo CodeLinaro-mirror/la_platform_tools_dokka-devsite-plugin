@@ -2321,7 +2321,6 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         assertThat(description).doesNotContain("{@value")
     }
 
-    @Ignore("b/396171398, go/dokka-upstream-bug/4048")
     @Test
     fun `Test @inheritDoc and @code`() {
         val module =
@@ -2342,7 +2341,6 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         assertThat(parentCode).isNotNull()
         assertThat(parentCode!!.text()).isEqualTo("inherited code")
 
-        // Test fails here: there is no CodeInline, and the text is "inherited code}"
         val childDocumentation = module.documentation({ explicitClasslike("ChildClass") })
         val childCode =
             (childDocumentation.first() as DescriptionComponent)
