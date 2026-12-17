@@ -17,6 +17,7 @@
 package com.google.devsite.transformers
 
 import androidx.tracing.Tracer
+import com.google.devsite.className
 import com.google.devsite.util.CustomDocTags
 import com.google.devsite.util.copy
 import com.google.devsite.util.trace
@@ -46,6 +47,7 @@ import org.jetbrains.dokka.model.doc.Deprecated
 import org.jetbrains.dokka.model.doc.Description
 import org.jetbrains.dokka.model.doc.DocTag
 import org.jetbrains.dokka.model.doc.DocumentationNode
+import org.jetbrains.dokka.model.doc.P
 import org.jetbrains.dokka.model.doc.Param
 import org.jetbrains.dokka.model.doc.Property
 import org.jetbrains.dokka.model.doc.Receiver
@@ -225,6 +227,15 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
      */
     context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
     private fun transform(tagWrapper: TagWrapper): TagWrapper? {
+        // Workaround for not being able to interleave samples: AndroidX replaces `@sample` tags
+        // with `@author` tags, convert them back to samples.
+        val tagWrapper =
+            if (tagWrapper is Author) {
+                convertAuthorToSample(tagWrapper)
+            } else {
+                tagWrapper
+            }
+
         val transformedRoot = transform(tagWrapper.root)
         if (transformedRoot == tagWrapper.root) return tagWrapper
         // Create an empty root to use if the wrapper can't be dropped but there are no children.
@@ -419,6 +430,89 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
             children = first.children + second.children,
             params = first.params,
         )
+    }
+
+    /**
+     * Dackka does not support the `@author` tag. To work around a parser issue with `@sample` (see
+     * b/427708573), these tags are rewritten to `@author #@sample` in a preprocessing step. If the
+     * [Author] tag is used for this purpose, convert it to a [Sample].
+     *
+     * Returns the converted [Sample], or the original [Author] tag if it didn't contain a sample.
+     */
+    private fun convertAuthorToSample(author: Author): TagWrapper {
+        // The first child will contain the sample name
+        val firstTag = author.root.children.firstOrNull() ?: return author
+        // Find the name, and any additional content in the first child
+        val [name, additionalTag] = extractSampleName(firstTag)
+
+        return if (name == null) {
+            // This was not a sample tag, return the original
+            author
+        } else {
+            // This was a sample tag, add the remaining non-sample text from the first tag to the
+            // remaining child tags
+            val newChildren = buildList {
+                additionalTag?.let { add(it) }
+                addAll(author.root.children.drop(1))
+            }
+            Sample(name = name, root = author.root.copy(children = newChildren))
+        }
+    }
+
+    /**
+     * Searches the [root] recursively for Kotlin-style samples (`#@sample identifier`), which have
+     * been updated in a pre-processing step to be contained within `@author` tags to work around a
+     * parsing issue (see b/427708573).
+     *
+     * Returns a pair with the name of the sample, if found, and a list of other tags which were not
+     * part of the sample name.
+     */
+    private fun extractSampleName(root: DocTag): Pair<String?, DocTag?> {
+        when (root) {
+            is Text -> {
+                // This isn't a workaround for the sample tag
+                if (!root.body.startsWith("#@sample")) return null to null
+
+                // Find the sample name, and split out any additional text into its own tag
+                val nameAndAdditionalText = root.body.substringAfter("#@sample").trimStart()
+                val name = nameAndAdditionalText.substringBefore(" ").removeSuffix("()")
+                val additionalText =
+                    nameAndAdditionalText.substringAfter(
+                        delimiter = " ",
+                        missingDelimiterValue = "",
+                    )
+                val additionalTag =
+                    if (additionalText.isNotEmpty()) {
+                        Text(additionalText)
+                    } else {
+                        null
+                    }
+                return name to additionalTag
+            }
+            is P -> {
+                // Check the first child for the sample tag
+                val [sampleName, additionalTag] = extractSampleName(root.children.first())
+                if (sampleName == null) {
+                    return null to null
+                } else {
+                    // If this was a sample tag, add the additional text content to the remaining
+                    // children of this tag. If there are still contents, use the new P tag
+                    val newChildren = buildList {
+                        additionalTag?.let { add(it) }
+                        addAll(root.children.drop(1))
+                    }
+                    val newTag =
+                        if (newChildren.isNotEmpty()) {
+                            root.copy(children = newChildren)
+                        } else {
+                            null
+                        }
+                    return sampleName to newTag
+                }
+            }
+            // Having non-text components on the same line as a samples is not supported
+            else -> throw RuntimeException("considered invalid type ${root.className} for sample")
+        }
     }
 
     /**

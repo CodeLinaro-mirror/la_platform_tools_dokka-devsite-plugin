@@ -841,44 +841,14 @@ internal class DocTagConverter(
             when (it) {
                 is Sample -> {
                     getSampleComponent(it.name)?.let { sample -> components.add(sample) }
-                    components.addAll(it.children)
+                    components.addAll(extractJavaSamplesFromTags(it))
                 }
                 is Description,
                 is NamedTagWrapper -> {
                     if (!it.belongsInDescriptionOf(this)) return@forEach
-                    it.children.forEach { child ->
-                        try {
-                            components.add(
-                                extractJavaSamples(
-                                    child,
-                                    // All samples are assumed to be in common
-                                    docsHolder.commonSourceSet.samples,
-                                ),
-                            )
-                        } catch (e: Exception) {
-                            throw RuntimeException(
-                                "Error when resolving samples when processing $name",
-                                e,
-                            )
-                        }
-                    }
+                    components.addAll(extractJavaSamplesFromTags(it))
                 }
-                // Dackka does not support the `@author` tag. To work around a parser issue with
-                // `@sample` (see b/427708573), these tags are rewritten to `@author #@sample` in a
-                // preprocessing step. If the `@author` tag is used for this purpose, search it for
-                // samples to insert.
-                is Author -> {
-                    if ("#@sample" in it.text()) {
-                        for (childTag in it.children) {
-                            extractSamples(
-                                childTag,
-                                components,
-                                // All samples are assumed to be in common
-                                docsHolder.commonSourceSet.samples,
-                            )
-                        }
-                    }
-                }
+                is Author,
                 is Version -> {} // These are not supported
                 is Return,
                 is Receiver,
@@ -1005,44 +975,24 @@ internal class DocTagConverter(
     }
 
     /**
-     * Searches the [root] recursively for @sample tags. Adds both any non-samples elements and
-     * samples to the [components].
-     *
-     * Searches for Kotlin-style samples (`#@sample identifier`), which have been updated in a
-     * pre-processing step to be contained within `@author` tags to work around a parsing issue (see
-     * b/427708573). Also calls [extractJavaSamples] to search for Java-style samples.
+     * Calls [extractJavaSamples] on all children of the [tagWrapper], returning the transformed
+     * child tags.
      */
-    private fun Documentable.extractSamples(
-        root: DocTag,
-        components: MutableList<DocTag>,
-        samples: Set<File>,
-    ) {
-        if ("#@sample" !in root.text()) {
-            components.add(extractJavaSamples(root, samples))
-            return
-        }
-        when (root) {
-            is Text -> {
-                // Find the sample name, and add any additional text as its own component.
-                val nameAndAdditionalText = root.body.substringAfter("@sample").trimStart()
-                val name = nameAndAdditionalText.substringBefore(" ").removeSuffix("()")
-                getSampleComponent(name)?.let { sample -> components.add(sample) }
-                val additionalText =
-                    nameAndAdditionalText.substringAfter(
-                        delimiter = " ",
-                        missingDelimiterValue = "",
-                    )
-                if (additionalText.isNotEmpty()) {
-                    components.add(Text(additionalText))
-                }
+    context(documentable: Documentable)
+    private fun extractJavaSamplesFromTags(tagWrapper: TagWrapper): List<DocTag> {
+        return tagWrapper.children.map { child ->
+            try {
+                extractJavaSamples(
+                    child,
+                    // All samples are assumed to be in common
+                    docsHolder.commonSourceSet.samples,
+                )
+            } catch (e: Exception) {
+                throw RuntimeException(
+                    "Error when resolving samples when processing ${documentable.name}",
+                    e,
+                )
             }
-            is P -> {
-                for (child in root.children) {
-                    extractSamples(child, components, samples)
-                }
-            }
-            // Having non-text components on the same line as a samples is not supported
-            else -> throw RuntimeException("considered invalid type ${root.className} for sample")
         }
     }
 

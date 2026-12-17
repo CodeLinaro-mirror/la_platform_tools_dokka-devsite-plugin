@@ -428,6 +428,38 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
         ) {}
     }
 
+    @Test
+    fun `Workaround author sample tag is converted back to sample`() {
+        testTransformer(
+            """
+                /src/com/sample/Foo.kt
+                package com.sample
+                /**
+                 * Example sample tag workaround:
+                 * @author #@sample com.sample.samples.sampleFunction1
+                 * More text.
+                 * @author #@sample com.sample.samples.sampleFunction2
+                 */
+                class Foo
+            """,
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                ├─ Description
+                │  └─ P(params={})
+                │     └─ Text(body="Example sample tag workaround:", params={})
+                ├─ Sample(name=com.sample.samples.sampleFunction1)
+                │  └─ P(params={})
+                │     └─ Text(body="More text.", params={})
+                └─ Sample(name=com.sample.samples.sampleFunction2)
+                """
+                    .trimIndent(),
+            )
+        }
+    }
+
     /** Checks that the structure of the item's documentation is as expected. */
     private fun Documentable.assertDocumentationContents(expectedContents: String) {
         // Customize printing to reduce duplicate contents (the default includes an element's
