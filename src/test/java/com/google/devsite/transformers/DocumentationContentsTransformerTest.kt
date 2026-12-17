@@ -460,6 +460,33 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
         }
     }
 
+    @Test
+    fun `Doc tags are not parsed inside of code blocks`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.java
+            package com.sample;
+            /**
+             * {@code Inline code using {@tag}}
+             */
+            public class Foo {}
+            """
+                .trimIndent(),
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                └─ Description
+                   └─ P(params={})
+                      └─ CodeInline(params={lang=java})
+                         └─ Text(body="Inline code using {@tag}", params={})
+                """
+                    .trimIndent(),
+            )
+        }
+    }
+
     /** Checks that the structure of the item's documentation is as expected. */
     private fun Documentable.assertDocumentationContents(expectedContents: String) {
         // Customize printing to reduce duplicate contents (the default includes an element's

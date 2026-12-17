@@ -39,14 +39,18 @@ import org.jetbrains.dokka.model.DTypeParameter
 import org.jetbrains.dokka.model.Documentable
 import org.jetbrains.dokka.model.SourceSetDependent
 import org.jetbrains.dokka.model.WithSources
+import org.jetbrains.dokka.model.doc.A
 import org.jetbrains.dokka.model.doc.Author
+import org.jetbrains.dokka.model.doc.Code
 import org.jetbrains.dokka.model.doc.Constructor
 import org.jetbrains.dokka.model.doc.CustomDocTag
 import org.jetbrains.dokka.model.doc.CustomTagWrapper
 import org.jetbrains.dokka.model.doc.Deprecated
 import org.jetbrains.dokka.model.doc.Description
 import org.jetbrains.dokka.model.doc.DocTag
+import org.jetbrains.dokka.model.doc.DocumentationLink
 import org.jetbrains.dokka.model.doc.DocumentationNode
+import org.jetbrains.dokka.model.doc.Img
 import org.jetbrains.dokka.model.doc.P
 import org.jetbrains.dokka.model.doc.Param
 import org.jetbrains.dokka.model.doc.Property
@@ -61,6 +65,7 @@ import org.jetbrains.dokka.model.doc.Td
 import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.dokka.model.doc.Th
 import org.jetbrains.dokka.model.doc.Throws
+import org.jetbrains.dokka.model.doc.Var
 import org.jetbrains.dokka.model.doc.Version
 import org.jetbrains.dokka.plugability.DokkaContext
 import org.jetbrains.dokka.transformers.documentation.DocumentableTransformer
@@ -295,7 +300,18 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
                     else -> value
                 }
             }
-        val transformedChildren = transformDocTagsMergingText(docTag.children)
+
+        // Skip transforming text within special tags like code blocks.
+        val transformedChildren =
+            when (docTag) {
+                is Code,
+                is Var,
+                is A,
+                is Img,
+                is DocumentationLink -> docTag.children
+                else -> transformDocTagsMergingText(docTag.children)
+            }
+
         // If the children or params have been updated, copy them to a new doc tag
         return when {
             transformedChildren == docTag.children && transformedParams == docTag.params -> docTag
