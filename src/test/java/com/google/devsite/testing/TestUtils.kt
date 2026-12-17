@@ -52,14 +52,14 @@ val defaultDevsiteConfiguration =
  * Create a list of [PluginConfigurationImpl] with a single element based on [devsiteConfiguration].
  */
 fun createPluginsConfiguration(
-    devsiteConfiguration: DevsiteConfiguration
+    devsiteConfiguration: DevsiteConfiguration,
 ): MutableList<PluginConfigurationImpl> =
     mutableListOf(
         PluginConfigurationImpl(
             fqPluginName = "com.google.devsite.DevsitePlugin",
             serializationFormat = DokkaConfiguration.SerializationFormat.JSON,
             values = devsiteConfiguration.toCompactJsonString(),
-        )
+        ),
     )
 
 /** Plugins configuration for use in tests based on [defaultDevsiteConfiguration]. */

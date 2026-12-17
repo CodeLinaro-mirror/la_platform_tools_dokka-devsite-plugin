@@ -47,7 +47,7 @@ internal class EnumValueDocumentableConverter(
             TableRowSummaryItem.Params(
                 title = pathProvider.linkForReference(enumValue.dri, enumValue.name),
                 description = javadocConverter.summaryDescription(enumValue),
-            )
+            ),
         )
     }
 
@@ -99,14 +99,14 @@ internal class EnumValueDocumentableConverter(
                         annotations = nonTypeAnnotations,
                         nullability = Nullability.DONT_CARE, // See above
                     ),
-            )
+            ),
         )
     }
 
     // TODO(KMP, b/256172699)
     internal fun DEnumEntry.signature(): PropertySignature {
         return DefaultPropertySignature(
-            PropertySignature.Params(name = pathProvider.linkForReference(dri), receiver = null)
+            PropertySignature.Params(name = pathProvider.linkForReference(dri), receiver = null),
         )
     }
 

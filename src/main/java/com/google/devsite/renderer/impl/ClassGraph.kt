@@ -53,8 +53,9 @@ internal fun computeClassGraph(
             }
         }
     val drisToClasslikes = classlikes.associateBy<DClasslike?, DRI> { it!!.dri }.toMutableMap()
-    val classGraph: Map<DRI, MutableClassNode> =
-        classlikes.associate { classlike -> classlike.dri to MutableClassNode(classlike) }
+    val classGraph: Map<DRI, MutableClassNode> = classlikes.associate { classlike ->
+        classlike.dri to MutableClassNode(classlike)
+    }
 
     for (classlike in classlikes) {
         recursivelyUpdateClasslikeSupertypesTree(

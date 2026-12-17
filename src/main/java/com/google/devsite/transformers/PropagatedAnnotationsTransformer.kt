@@ -169,7 +169,7 @@ class PropagatedAnnotationsTransformer(
      * (b/262711247: differing deprecation status between source sets isn't handled)
      */
     private fun <T> T.propagateAnnotations(
-        parentAnnotations: Set<Annotation>
+        parentAnnotations: Set<Annotation>,
     ): Pair<PropertyContainer<T>, Set<Annotation>>
         where T : Documentable, T : WithExtraProperties<T> {
         val elementAnnotations = getPropagatingAnnotations()

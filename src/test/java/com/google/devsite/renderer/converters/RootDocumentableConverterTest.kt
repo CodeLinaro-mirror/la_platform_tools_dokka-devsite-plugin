@@ -311,7 +311,7 @@ internal class RootDocumentableConverterTest(displayLanguage: Language) :
                     |
                     |class Foo
                     """
-                        .trimMargin()
+                        .trimMargin(),
                 )
                 .render()
                 .indexPageForPackages()
@@ -506,7 +506,7 @@ internal class RootDocumentableConverterTest(displayLanguage: Language) :
                     @Composable fun TestComposable() = Unit
                     fun Modifier.TestModifier() = Unit
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .toc()
         // Skip the compose packages which are generated based on the stubs from `renderCompose`
@@ -580,7 +580,7 @@ internal class RootDocumentableConverterTest(displayLanguage: Language) :
                     """
                     fun Modifier.TestModifier() = Unit
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .indexPageForComposables()
         assertThat(composables).isNull()
@@ -593,7 +593,7 @@ internal class RootDocumentableConverterTest(displayLanguage: Language) :
                     """
                     @Composable fun TestComposable() = Unit
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .indexPageForModifiers()
         assertThat(modifiers).isNull()
@@ -606,7 +606,7 @@ internal class RootDocumentableConverterTest(displayLanguage: Language) :
                     """
                     @Composable fun TestComposable() = Unit
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .indexPageForComposables()
 
@@ -627,7 +627,7 @@ internal class RootDocumentableConverterTest(displayLanguage: Language) :
                     """
                     fun Modifier.TestModifier() = Unit
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .indexPageForModifiers()
 
@@ -648,7 +648,7 @@ internal class RootDocumentableConverterTest(displayLanguage: Language) :
                     """
                     class Foo
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .toc()
 
@@ -664,7 +664,7 @@ internal class RootDocumentableConverterTest(displayLanguage: Language) :
                     @Composable fun TestComposable() = Unit
                     fun Modifier.TestModifier() = Unit
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .toc()
 

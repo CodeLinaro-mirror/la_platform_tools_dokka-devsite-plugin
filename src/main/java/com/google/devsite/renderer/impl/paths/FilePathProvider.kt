@@ -151,7 +151,7 @@ internal interface FilePathProvider {
                     missingPackageLists.add(packageName)
             ) {
                 logger?.warn(
-                    "Missing package-list for $packageName (go/dackka#missing-package-list)"
+                    "Missing package-list for $packageName (go/dackka#missing-package-list)",
                 )
             }
             val qualifiedName =
@@ -212,19 +212,18 @@ internal interface FilePathProvider {
         }
 
         // When applicable, use the getter instead of the property when linking for java display.
-        val anchor =
-            symbol?.let {
-                if (
-                    language == Language.JAVA &&
-                        documentable is DProperty &&
-                        documentable.getter != null &&
-                        !documentable.isPropertyInJava()
-                ) {
-                    documentable.getter!!.dri.callable!!.anchor()
-                } else {
-                    symbol.anchor()
-                }
+        val anchor = symbol?.let {
+            if (
+                language == Language.JAVA &&
+                    documentable is DProperty &&
+                    documentable.getter != null &&
+                    !documentable.isPropertyInJava()
+            ) {
+                documentable.getter!!.dri.callable!!.anchor()
+            } else {
+                symbol.anchor()
             }
+        }
 
         // If this is the child of a companion object that is documented on the page of the
         // companion's containing class, link to the class page instead of the companion page.

@@ -47,7 +47,7 @@ class PropagatedAnnotationsTransformerTest : BaseTransformerTest() {
                 inner class Bar
             }
             """
-                .trimIndent()
+                .trimIndent(),
         ) { mod ->
             val fooClass = mod.packages.single().classlikes.single() as DClass
             assertTrue(fooClass.isDeprecated())
@@ -68,7 +68,7 @@ class PropagatedAnnotationsTransformerTest : BaseTransformerTest() {
             @Deprecated
             var v = 0
             """
-                .trimIndent()
+                .trimIndent(),
         ) { mod ->
             val pkg = mod.packages.single()
             val topLevelProperty = pkg.properties.single()
@@ -89,7 +89,7 @@ class PropagatedAnnotationsTransformerTest : BaseTransformerTest() {
                 ONE
             }
             """
-                .trimIndent()
+                .trimIndent(),
         ) { mod ->
             val fooEnum = mod.packages.single().classlikes.single() as DEnum
             assertTrue(fooEnum.isDeprecated())
@@ -116,7 +116,7 @@ class PropagatedAnnotationsTransformerTest : BaseTransformerTest() {
             package com.sample
             public class Bar
             """
-                .trimIndent()
+                .trimIndent(),
         ) { mod ->
             val pkg = mod.packages.single()
             assertTrue(pkg.isDeprecated())
@@ -137,8 +137,8 @@ class PropagatedAnnotationsTransformerTest : BaseTransformerTest() {
                         hidingAnnotations = emptyList(),
                         propagatingAnnotations =
                             listOf("com.sample.A", "com.sample.B", "com.sample.C"),
-                    )
-                )
+                    ),
+                ),
             )
         testTransformer(
             """
@@ -189,7 +189,7 @@ class PropagatedAnnotationsTransformerTest : BaseTransformerTest() {
                 }
             }
             """
-                .trimIndent()
+                .trimIndent(),
         ) { mod ->
             val fooClass = mod.packages.single().classlikes.single() as DClass
             assertTrue(fooClass.isDeprecated())
@@ -219,7 +219,7 @@ class PropagatedAnnotationsTransformerTest : BaseTransformerTest() {
                 inner class Bar
             }
             """
-                .trimIndent()
+                .trimIndent(),
         ) { mod ->
             val fooClass = mod.packages.single().classlikes.single() as DClass
             assertTrue(fooClass.isDeprecated())

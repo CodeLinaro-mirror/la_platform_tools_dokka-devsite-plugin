@@ -24,16 +24,15 @@ import kotlinx.html.h2
 /** Default implementation of [FunctionGroupPage]. */
 internal data class DefaultFunctionGroupPage(override val data: FunctionGroupPage.Params) :
     FunctionGroupPage {
-    override fun render(into: FlowContent) =
-        into.run {
-            // Optional  KMP header
-            data.header?.render(into)
+    override fun render(into: FlowContent) = into.run {
+        // Optional  KMP header
+        data.header?.render(into)
 
-            // Summary table section
-            h2 { +"Functions summary" }
-            data.summary.render(this)
+        // Summary table section
+        h2 { +"Functions summary" }
+        data.summary.render(this)
 
-            // Detail section for each function
-            data.detail.render(this, separator = null, header = { h2 { +"Functions" } })
-        }
+        // Detail section for each function
+        data.detail.render(this, separator = null, header = { h2 { +"Functions" } })
+    }
 }

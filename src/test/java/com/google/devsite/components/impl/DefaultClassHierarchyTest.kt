@@ -36,7 +36,7 @@ class DefaultClassHierarchyTest {
                 """
 <body></body>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -62,7 +62,7 @@ class DefaultClassHierarchyTest {
   </div>
 </body>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -70,7 +70,7 @@ class DefaultClassHierarchyTest {
     fun `Class hierarchy with two parents renders correctly`() {
         val component =
             DefaultClassHierarchy(
-                Params(listOf(NoopTypeProjectionComponent("a"), NoopTypeProjectionComponent("b")))
+                Params(listOf(NoopTypeProjectionComponent("a"), NoopTypeProjectionComponent("b"))),
             )
 
         val output = createHTML().body { component.render(this) }.trim()
@@ -95,7 +95,7 @@ class DefaultClassHierarchyTest {
   </div>
 </body>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -109,8 +109,8 @@ class DefaultClassHierarchyTest {
                         NoopTypeProjectionComponent("b"),
                         NoopTypeProjectionComponent("c"),
                         NoopTypeProjectionComponent("d"),
-                    )
-                )
+                    ),
+                ),
             )
 
         val output = createHTML().body { component.render(this) }.trim()
@@ -146,7 +146,7 @@ class DefaultClassHierarchyTest {
   </div>
 </body>
             """
-                    .trim()
+                    .trim(),
             )
     }
 }

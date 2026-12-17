@@ -31,7 +31,7 @@ class DocTagsForCheckedExceptionsTest : BaseTransformerTest() {
                 public void tested() throws IOException, TimeoutException {}
             }
             """
-                .trimIndent()
+                .trimIndent(),
         ) { mod ->
             val docs: DocumentationNode =
                 (mod.packages.single().classlikes.single() as DClass)
@@ -63,7 +63,7 @@ class DocTagsForCheckedExceptionsTest : BaseTransformerTest() {
                 public void tested() throws IOException, TimeoutException {}
             }
             """
-                .trimIndent()
+                .trimIndent(),
         ) { mod ->
             val docs: DocumentationNode =
                 (mod.packages.single().classlikes.single() as DClass)
@@ -100,7 +100,7 @@ class DocTagsForCheckedExceptionsTest : BaseTransformerTest() {
                 public void tested() throws IOException, TimeoutException {}
             }
             """
-                .trimIndent()
+                .trimIndent(),
         ) { mod ->
             val docs: DocumentationNode =
                 (mod.packages.single().classlikes.single() as DClass)
@@ -139,7 +139,7 @@ class DocTagsForCheckedExceptionsTest : BaseTransformerTest() {
                 public void tested() throws IOException, TimeoutException {}
             }
             """
-                .trimIndent()
+                .trimIndent(),
         ) { mod ->
             val docs: DocumentationNode =
                 (mod.packages.single().classlikes.single() as DClass)
@@ -180,7 +180,7 @@ class DocTagsForCheckedExceptionsTest : BaseTransformerTest() {
                 fun tested(): Unit = println(7)
             }
             """
-                .trimIndent()
+                .trimIndent(),
         ) { mod ->
             val docs: DocumentationNode =
                 (mod.packages.single().classlikes.single() as DClass)

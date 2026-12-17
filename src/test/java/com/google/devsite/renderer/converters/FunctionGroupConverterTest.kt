@@ -46,7 +46,7 @@ internal class FunctionGroupConverterTest : ConverterTestBase(Language.KOTLIN) {
                      */
                     @Composable fun TestComposable() = Unit
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .composablePage()
         val summary = composable.summaries().single()
@@ -77,7 +77,7 @@ internal class FunctionGroupConverterTest : ConverterTestBase(Language.KOTLIN) {
                      */
                     fun Modifier.TestModifier() = Unit
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .modifierPage()
         val summary = composable.summaries().single()
@@ -109,7 +109,7 @@ internal class FunctionGroupConverterTest : ConverterTestBase(Language.KOTLIN) {
                     /** No receiver, one parameter. */
                     @Composable fun TestComposable(i: Int) = Unit
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .composablePage("TestComposable")
         val descriptions = composable.summaries().map { it.description.text() }
@@ -119,7 +119,7 @@ internal class FunctionGroupConverterTest : ConverterTestBase(Language.KOTLIN) {
                     "No receiver, no parameters.",
                     "No receiver, one parameter.",
                     "Int receiver, no parameters.",
-                )
+                ),
             )
     }
 
@@ -132,7 +132,7 @@ internal class FunctionGroupConverterTest : ConverterTestBase(Language.KOTLIN) {
                 fun Modifier.TestModifier(i: Int) = Unit
                 fun Modifier.TestModifier(s: String) = Unit
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         val modifier =
             ComposeTestUtils.testPackage(dModule).composeModifiers(Language.KOTLIN).single()
@@ -154,7 +154,7 @@ internal class FunctionGroupConverterTest : ConverterTestBase(Language.KOTLIN) {
                     "(androidx.compose.ui.Modifier).TestModifier()",
                     "(androidx.compose.ui.Modifier).TestModifier(kotlin.Int)",
                     "(androidx.compose.ui.Modifier).TestModifier(kotlin.String)",
-                )
+                ),
             )
     }
 
@@ -182,7 +182,7 @@ internal class FunctionGroupConverterTest : ConverterTestBase(Language.KOTLIN) {
 
     /** Creates a [FunctionGroupPage] from the given [functionGroup]. */
     private fun DModule.functionGroupPage(
-        functionGroup: ComposeProperties.DFunctionGroup
+        functionGroup: ComposeProperties.DFunctionGroup,
     ): FunctionGroupPage {
         val converter = ConverterHolder(this@FunctionGroupConverterTest, this@functionGroupPage)
         return runBlocking { converter.functionGroupConverter.page(functionGroup) }

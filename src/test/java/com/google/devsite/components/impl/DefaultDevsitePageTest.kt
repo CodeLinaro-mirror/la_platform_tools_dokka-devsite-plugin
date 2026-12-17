@@ -40,7 +40,7 @@ class DefaultDevsitePageTest {
                     content = NoopContextFreeComponent,
                     metadataComponent = null,
                     includedHeadTagPath = "_shared/_reference-head-tags.html",
-                )
+                ),
             )
 
         val output = createHTML().html { component.render(this) }.trim()
@@ -73,7 +73,7 @@ class DefaultDevsitePageTest {
   </body>
 </html>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -89,7 +89,7 @@ class DefaultDevsitePageTest {
                     content = NoopContextFreeComponent,
                     metadataComponent = null,
                     includedHeadTagPath = "_shared/_reference-head-tags.html",
-                )
+                ),
             )
 
         val output = createHTML().html { component.render(this) }.trim()
@@ -122,7 +122,7 @@ class DefaultDevsitePageTest {
   </body>
 </html>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -146,7 +146,7 @@ class DefaultDevsitePageTest {
                     libraryMetadata = libraryMetadata,
                     sourceLinkUrl = "https://cs.android.com",
                     versionMetadata = versionMetadata,
-                )
+                ),
             )
         val pageComponent =
             DefaultDevsitePage(
@@ -158,7 +158,7 @@ class DefaultDevsitePageTest {
                     content = NoopContextFreeComponent,
                     metadataComponent = metadataComponent,
                     includedHeadTagPath = "_shared/_reference-head-tags.html",
-                )
+                ),
             )
 
         val output = createHTML().html { pageComponent.render(this) }.trim()
@@ -199,7 +199,7 @@ class DefaultDevsitePageTest {
   </body>
 </html>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -213,7 +213,7 @@ class DefaultDevsitePageTest {
                     libraryMetadata = libraryMetadata,
                     sourceLinkUrl = null,
                     versionMetadata = null,
-                )
+                ),
             )
         val pageComponent =
             DefaultDevsitePage(
@@ -225,7 +225,7 @@ class DefaultDevsitePageTest {
                     content = NoopContextFreeComponent,
                     metadataComponent = metadataComponent,
                     includedHeadTagPath = "_shared/_reference-head-tags.html",
-                )
+                ),
             )
 
         val output = createHTML().html { pageComponent.render(this) }.trim()
@@ -261,7 +261,7 @@ class DefaultDevsitePageTest {
   </body>
 </html>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -277,7 +277,7 @@ class DefaultDevsitePageTest {
                     content = NoopContextFreeComponent,
                     metadataComponent = null,
                     includedHeadTagPath = null,
-                )
+                ),
             )
 
         val output = createHTML().html { component.render(this) }.trim()
@@ -309,7 +309,7 @@ class DefaultDevsitePageTest {
   </body>
 </html>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -325,7 +325,7 @@ class DefaultDevsitePageTest {
                     content = NoopContextFreeComponent,
                     metadataComponent = null,
                     includedHeadTagPath = "en/docs/reference/android/_reference-head-tags.html",
-                )
+                ),
             )
 
         val output = createHTML().html { component.render(this) }.trim()
@@ -358,7 +358,7 @@ class DefaultDevsitePageTest {
   </body>
 </html>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -378,7 +378,7 @@ class DefaultDevsitePageTest {
                     metadataComponent = null,
                     includedHeadTagPath = null,
                     referenceObject = referenceObject,
-                )
+                ),
             )
 
         val output = createHTML().html { component.render(this) }.trim()
@@ -414,7 +414,7 @@ class DefaultDevsitePageTest {
   </body>
 </html>
             """
-                    .trim()
+                    .trim(),
             )
     }
 }

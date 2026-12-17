@@ -123,10 +123,10 @@ publishing {
                 developers { developer { name.set("The Android Open Source Project") } }
                 scm {
                     connection.set(
-                        "scm:git:https://android.googlesource.com/platform/tools/dokka-devsite-plugin/"
+                        "scm:git:https://android.googlesource.com/platform/tools/dokka-devsite-plugin/",
                     )
                     url.set(
-                        "https://android.googlesource.com/platform/tools/dokka-devsite-plugin//"
+                        "https://android.googlesource.com/platform/tools/dokka-devsite-plugin//",
                     )
                 }
             }

@@ -23,14 +23,13 @@ import kotlinx.html.p
 
 /** Default implementation of the list of packages page. */
 internal data class DefaultPackageIndex(override val data: PackageIndex.Params) : PackageIndex {
-    override fun render(into: FlowContent) =
-        into.run {
-            p {
-                +"These are all the API packages. See all "
-                a(data.classesUrl) { +"API classes" }
-                +"."
-            }
-
-            data.packages.render(this)
+    override fun render(into: FlowContent) = into.run {
+        p {
+            +"These are all the API packages. See all "
+            a(data.classesUrl) { +"API classes" }
+            +"."
         }
+
+        data.packages.render(this)
+    }
 }

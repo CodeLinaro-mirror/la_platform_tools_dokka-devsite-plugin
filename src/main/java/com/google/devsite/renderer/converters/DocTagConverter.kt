@@ -185,73 +185,72 @@ internal class DocTagConverter(
                 !it.belongsInDescriptionOf(documentable)
             }
         val tagsByType = metadataTags.sortedWith(tagOrder(paramNames)).groupBy { it.javaClass }
-        val tables =
-            tagsByType.mapNotNull { (_, rawTags) ->
-                var tags = handleUpstreamTagDuplication(documentable, rawTags, generics)
-                if (tags.isEmpty()) return@mapNotNull null
-                val firstTag = tags.first()
-                if (documentable is DFunction && firstTag is Param) {
-                    val propertyClass = Property::class.java as Class<*>
-                    tags = tags + tagsByType[propertyClass].orEmpty()
-                }
-                // We know all the elements in `tags` will be of the same type, so we pick an
-                // arbitrary
-                // one to do the switching and then cast the list to its type.
-                @kotlin.Suppress("UNCHECKED_CAST")
-                try {
-                    when (firstTag) {
-                        is Param ->
-                            params(
-                                tags as List<NamedTagWrapper>,
-                                generics,
-                                documentable,
-                                isFromJava,
-                                documentable.getExpectOrCommonSourceSet(),
-                            )
-                        is Return -> returnType(tags as List<Return>, checkNotNull(returnType))
-                        is Throws -> throws(tags as List<Throws>, documentable)
-                        is See -> see(tags as List<See>, documentable)
-                        is Sample -> null // Samples are handled in the description
-                        is Property ->
-                            throw RuntimeException("Should have been consumed in description!")
-                        is CustomTagWrapper ->
-                            docsHolder
-                                .printWarningFor(
-                                    "unrecognized javadoc tag @",
-                                    documentable,
-                                    brokenDocTag = firstTag,
-                                )
-                                .let { null }
-                        is Since ->
-                            docsHolder
-                                .printWarningFor(
-                                    "unsupported javadoc tag @",
-                                    documentable,
-                                    brokenDocTag = firstTag,
-                                    additionalContext =
-                                        ". Instead, autogenerate per go/dackka#api-since.",
-                                )
-                                .let { null }
-                        is Constructor -> null // TODO("b/179999964: constructor")
-                        is Description,
-                        is Deprecated -> null // Documented separately in getDescription
-                        is Receiver -> null // gets merged with @params
-                        is Suppress ->
-                            throw RuntimeException(
-                                "Reaching the documentation generation step on a suppressed member should" +
-                                    "be impossible! If you see this, file a bug on dackka. $documentable"
-                            )
-                        // These aren't tags we believe it is necessary to support
-                        is Version,
-                        is Author -> null
-                    }
-                } catch (e: Exception) {
-                    throw RuntimeException(
-                        "Exception thrown while handling ${firstTag.className} tags $tags.",
-                        e,
-                    )
-                }
+        val tables = tagsByType.mapNotNull { (_, rawTags) ->
+            var tags = handleUpstreamTagDuplication(documentable, rawTags, generics)
+            if (tags.isEmpty()) return@mapNotNull null
+            val firstTag = tags.first()
+            if (documentable is DFunction && firstTag is Param) {
+                val propertyClass = Property::class.java as Class<*>
+                tags = tags + tagsByType[propertyClass].orEmpty()
             }
+            // We know all the elements in `tags` will be of the same type, so we pick an
+            // arbitrary
+            // one to do the switching and then cast the list to its type.
+            @kotlin.Suppress("UNCHECKED_CAST")
+            try {
+                when (firstTag) {
+                    is Param ->
+                        params(
+                            tags as List<NamedTagWrapper>,
+                            generics,
+                            documentable,
+                            isFromJava,
+                            documentable.getExpectOrCommonSourceSet(),
+                        )
+                    is Return -> returnType(tags as List<Return>, checkNotNull(returnType))
+                    is Throws -> throws(tags as List<Throws>, documentable)
+                    is See -> see(tags as List<See>, documentable)
+                    is Sample -> null // Samples are handled in the description
+                    is Property ->
+                        throw RuntimeException("Should have been consumed in description!")
+                    is CustomTagWrapper ->
+                        docsHolder
+                            .printWarningFor(
+                                "unrecognized javadoc tag @",
+                                documentable,
+                                brokenDocTag = firstTag,
+                            )
+                            .let { null }
+                    is Since ->
+                        docsHolder
+                            .printWarningFor(
+                                "unsupported javadoc tag @",
+                                documentable,
+                                brokenDocTag = firstTag,
+                                additionalContext =
+                                    ". Instead, autogenerate per go/dackka#api-since.",
+                            )
+                            .let { null }
+                    is Constructor -> null // TODO("b/179999964: constructor")
+                    is Description,
+                    is Deprecated -> null // Documented separately in getDescription
+                    is Receiver -> null // gets merged with @params
+                    is Suppress ->
+                        throw RuntimeException(
+                            "Reaching the documentation generation step on a suppressed member should" +
+                                "be impossible! If you see this, file a bug on dackka. $documentable",
+                        )
+                    // These aren't tags we believe it is necessary to support
+                    is Version,
+                    is Author -> null
+                }
+            } catch (e: Exception) {
+                throw RuntimeException(
+                    "Exception thrown while handling ${firstTag.className} tags $tags.",
+                    e,
+                )
+            }
+        }
 
         // If a function has parameters but no @param tags, still generate the parameter table.
         // This will warn about the missing @param tags.
@@ -566,7 +565,7 @@ internal class DocTagConverter(
                 if (extraTags != null) description(docTags + extraTags) else description(docTags)
 
             return DefaultTableRowSummaryItem(
-                TableRowSummaryItem.Params(title = title(), description = desc)
+                TableRowSummaryItem.Params(title = title(), description = desc),
             )
         }
 
@@ -585,7 +584,7 @@ internal class DocTagConverter(
                         warnIfMissing = false,
                     ) {
                         paramConverter.componentForTypeParameter(generic, isFromJava)
-                    }
+                    },
                 )
             }
 
@@ -603,7 +602,7 @@ internal class DocTagConverter(
                             isFromJava = isFromJava,
                             parent = documentable,
                         )
-                    }
+                    },
                 )
             }
 
@@ -625,7 +624,7 @@ internal class DocTagConverter(
                                 isFromJava = isFromJava,
                                 parent = documentable,
                             )
-                        }
+                        },
                     )
                 }
 
@@ -646,7 +645,7 @@ internal class DocTagConverter(
                                 sourceSet = sourceSet,
                                 context = documentable,
                             )
-                        }
+                        },
                     )
                 }
             }
@@ -668,13 +667,13 @@ internal class DocTagConverter(
             SummaryList.Params(
                 header = DefaultTableTitle(TableTitle.Params("Parameters")),
                 items = params.filterNotNull(),
-            )
+            ),
         )
     }
 
     /** For example, "a" and "b" in `fun foo((a: (b: String) -> int)) -> Unit)` */
     private fun recursivelyGetLambdaParamNames(
-        argumentTypes: List<Projection>
+        argumentTypes: List<Projection>,
     ): List<TypeConstructor> {
         val result = mutableListOf<TypeConstructor>()
         for (argumentType in argumentTypes) {
@@ -698,7 +697,7 @@ internal class DocTagConverter(
                 is TypeAliased -> { // No clear way to decide which
                     result +=
                         recursivelyGetLambdaParamNames(
-                            setOf(argumentType.inner, argumentType.typeAlias).toList()
+                            setOf(argumentType.inner, argumentType.typeAlias).toList(),
                         )
                 }
                 is PrimitiveJavaType,
@@ -720,37 +719,35 @@ internal class DocTagConverter(
         tags: List<Return>,
         returnType: TypeProjectionComponent,
     ): SummaryList<TableRowSummaryItem<TypeProjectionComponent, DescriptionComponent>> {
-        val params =
-            tags.map { tag ->
-                DefaultTableRowSummaryItem(
-                    TableRowSummaryItem.Params(title = returnType, description = description(tag))
-                )
-            }
+        val params = tags.map { tag ->
+            DefaultTableRowSummaryItem(
+                TableRowSummaryItem.Params(title = returnType, description = description(tag)),
+            )
+        }
 
         return DefaultSummaryList(
             SummaryList.Params(
                 header = DefaultTableTitle(TableTitle.Params("Returns")),
                 items = params,
-            )
+            ),
         )
     }
 
     private fun throws(tags: List<Throws>, parent: Documentable): DocsSummaryList {
-        val params =
-            tags.map { tag ->
-                DefaultTableRowSummaryItem(
-                    TableRowSummaryItem.Params(
-                        title = throwsToParameterComponent(tag, parent),
-                        description = description(tag),
-                    )
-                )
-            }
+        val params = tags.map { tag ->
+            DefaultTableRowSummaryItem(
+                TableRowSummaryItem.Params(
+                    title = throwsToParameterComponent(tag, parent),
+                    description = description(tag),
+                ),
+            )
+        }
 
         return DefaultSummaryList(
             SummaryList.Params(
                 header = DefaultTableTitle(TableTitle.Params("Throws")),
                 items = params,
-            )
+            ),
         )
     }
 
@@ -808,29 +805,28 @@ internal class DocTagConverter(
                             type = link,
                             nullability = Nullability.DONT_CARE,
                             displayLanguage = displayLanguage,
-                        )
+                        ),
                     ),
                 displayLanguage = displayLanguage,
-            )
+            ),
         )
     }
 
     private fun see(tags: List<See>, parent: Documentable): LinkDescriptionSummaryList {
-        val params =
-            tags.map { tag ->
-                DefaultTableRowSummaryItem(
-                    TableRowSummaryItem.Params(
-                        title = tag.toLink(parent),
-                        description = description(tag),
-                    )
-                )
-            }
+        val params = tags.map { tag ->
+            DefaultTableRowSummaryItem(
+                TableRowSummaryItem.Params(
+                    title = tag.toLink(parent),
+                    description = description(tag),
+                ),
+            )
+        }
 
         return DefaultSummaryList(
             SummaryList.Params(
                 header = DefaultTableTitle(TableTitle.Params("See also")),
                 items = params,
-            )
+            ),
         )
     }
 
@@ -857,7 +853,7 @@ internal class DocTagConverter(
                                     child,
                                     // All samples are assumed to be in common
                                     docsHolder.commonSourceSet.samples,
-                                )
+                                ),
                             )
                         } catch (e: Exception) {
                             throw RuntimeException(
@@ -956,8 +952,8 @@ internal class DocTagConverter(
         if (flag) {
             tags.add(
                 Text(
-                    children = listOf(Text("either "), CodeInline(listOf(Text("0"))), Text(" or "))
-                )
+                    children = listOf(Text("either "), CodeInline(listOf(Text("0"))), Text(" or ")),
+                ),
             )
             if (valueTags.size > 1) {
                 tags.add(Text("a combination of the following:"))
@@ -1100,7 +1096,7 @@ internal class DocTagConverter(
         deprecation: String? = null,
     ): DescriptionComponent {
         return DefaultDescriptionComponent(
-            DescriptionComponent.Params(pathProvider, components, summary, deprecation, docsHolder)
+            DescriptionComponent.Params(pathProvider, components, summary, deprecation, docsHolder),
         )
     }
 
@@ -1166,7 +1162,7 @@ internal class DocTagConverter(
     }
 
     private fun Documentable.deprecationText(
-        deprecationAnnotation: Annotations.Annotation?
+        deprecationAnnotation: Annotations.Annotation?,
     ): String {
         return if (this is DProperty) {
             when (deprecationAnnotation?.scope) {
@@ -1355,7 +1351,7 @@ internal class DocTagConverter(
      */
     private fun docsToSummary(documentables: List<Documentable>) =
         DefaultSummaryList(
-            SummaryList.Params(items = documentables.map { summaryForDocumentable(it) })
+            SummaryList.Params(items = documentables.map { summaryForDocumentable(it) }),
         )
 
     /**
@@ -1363,7 +1359,7 @@ internal class DocTagConverter(
      * is used for mini-signatures, e.g. nested types list, subclasses list, package summary
      */
     internal fun summaryForDocumentable(
-        documentable: Documentable
+        documentable: Documentable,
     ): TableRowSummaryItem<Link, DescriptionComponent> {
         val link =
             if (documentable is DTypeAlias) {
@@ -1382,7 +1378,7 @@ internal class DocTagConverter(
                 description =
                     summaryDescription(documentable, documentable.deprecationAnnotation()),
                 anchors = anchors,
-            )
+            ),
         )
     }
 
@@ -1392,7 +1388,7 @@ internal class DocTagConverter(
      */
     internal fun docsToSummaryKmp(documentables: List<Documentable>) =
         DefaultSummaryList(
-            SummaryList.Params(items = documentables.map { summaryForDocumentableKmp(it) })
+            SummaryList.Params(items = documentables.map { summaryForDocumentableKmp(it) }),
         )
 
     /**
@@ -1400,7 +1396,7 @@ internal class DocTagConverter(
      * is used for mini-signatures, e.g. nested types list, subclasses list, package summary
      */
     private fun summaryForDocumentableKmp(
-        documentable: Documentable
+        documentable: Documentable,
     ): TableRowSummaryItem<Link, DescriptionComponent> {
         val anchors =
             when (documentable) {
@@ -1414,7 +1410,7 @@ internal class DocTagConverter(
                 description = summaryDescription(documentable),
                 platforms = DefaultPlatformComponent(documentable.sourceSets),
                 anchors = anchors,
-            )
+            ),
         )
     }
 }

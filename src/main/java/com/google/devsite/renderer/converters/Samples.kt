@@ -35,19 +35,18 @@ private const val androidxPackage = "androidx."
 
 internal fun processImports(sample: SampleSnippet): String {
     val importList = sample.imports
-    val filteredImports =
-        importList.filter { importString ->
-            val importName = importString.trim()
-            // Hide all non-androidx imports
-            if (!importName.startsWith(androidxPackage)) return@filter false
-            // Hide all explicitly ignored imports (like androidx.annotations.Sampled)
-            if (importsToIgnore.any { importName.startsWith(it) }) return@filter false
-            // Hide empty lines
-            if (importName.trim().isEmpty()) return@filter false
+    val filteredImports = importList.filter { importString ->
+        val importName = importString.trim()
+        // Hide all non-androidx imports
+        if (!importName.startsWith(androidxPackage)) return@filter false
+        // Hide all explicitly ignored imports (like androidx.annotations.Sampled)
+        if (importsToIgnore.any { importName.startsWith(it) }) return@filter false
+        // Hide empty lines
+        if (importName.trim().isEmpty()) return@filter false
 
-            // Return whether any of the code in the sample uses this import
-            return@filter importName.substringAfterLast(".") in sample.body
-        }
+        // Return whether any of the code in the sample uses this import
+        return@filter importName.substringAfterLast(".") in sample.body
+    }
     // Don't spam blank lines if there are no imports (post-filtering)
     if (filteredImports.isEmpty()) {
         return ""
@@ -82,7 +81,7 @@ internal fun convertTextToJavadocSample(block: Text, samples: Set<File>): Pre {
                 if (sampleFiles.isEmpty()) throw RuntimeException("Samples set is empty!")
                 throw RuntimeException(
                     "Unable to find the sample file $filePath in the samples directory " +
-                        sampleFiles.map { it.path }.reduce { acc, s -> acc.commonPrefixWith(s) }
+                        sampleFiles.map { it.path }.reduce { acc, s -> acc.commonPrefixWith(s) },
                 )
             } else {
                 Pre(emptyList())

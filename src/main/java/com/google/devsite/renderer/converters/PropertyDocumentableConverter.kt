@@ -73,7 +73,7 @@ internal class PropertyDocumentableConverter(
                                     context = property,
                                 ),
                             modifiers = property.modifiers(jvmSourceSet).modifiersFor(hints),
-                        )
+                        ),
                     ),
                 description =
                     DefaultSymbolSummary(
@@ -91,9 +91,9 @@ internal class PropertyDocumentableConverter(
                                     // Propagates to return type instead
                                     nullability = Nullability.DONT_CARE,
                                 ),
-                        )
+                        ),
                     ),
-            )
+            ),
         )
     }
 
@@ -127,7 +127,7 @@ internal class PropertyDocumentableConverter(
                                 property
                                     .modifiers(property.getExpectOrCommonSourceSet())
                                     .modifiersFor(hints),
-                        )
+                        ),
                     ),
                 description =
                     DefaultSymbolSummary(
@@ -145,10 +145,10 @@ internal class PropertyDocumentableConverter(
                                     // Propagates to return type instead
                                     nullability = Nullability.DONT_CARE,
                                 ),
-                        )
+                        ),
                     ),
                 platforms = DefaultPlatformComponent(property.sourceSets),
-            )
+            ),
         )
     }
 
@@ -198,7 +198,7 @@ internal class PropertyDocumentableConverter(
                         nullability = Nullability.DONT_CARE, // Propagates to return type instead
                     ),
                 metadataComponent = metadataConverter.getMetadataForProperty(property),
-            )
+            ),
         )
     }
 
@@ -253,21 +253,20 @@ internal class PropertyDocumentableConverter(
                     ),
                 platforms = DefaultPlatformComponent(property.sourceSets),
                 metadataComponent = metadataConverter.getMetadataForProperty(property),
-            )
+            ),
         )
     }
 
     // TODO(KMP, b/254493209)
     private fun DProperty.signature(isSummary: Boolean): PropertySignature {
-        val receiver =
-            receiver?.let {
-                paramConverter.componentForParameter(
-                    param = it,
-                    isSummary = isSummary,
-                    isFromJava = isFromJava(),
-                    parent = this,
-                )
-            }
+        val receiver = receiver?.let {
+            paramConverter.componentForParameter(
+                param = it,
+                isSummary = isSummary,
+                isFromJava = isFromJava(),
+                parent = this,
+            )
+        }
         val constantValue =
             if (isConstant()) {
                 // the value of a constant is stored as a DefaultValue, pick it out if it exists
@@ -289,7 +288,7 @@ internal class PropertyDocumentableConverter(
                         Language.KOTLIN -> receiver
                     },
                 constantValue = constantValue,
-            )
+            ),
         )
     }
 

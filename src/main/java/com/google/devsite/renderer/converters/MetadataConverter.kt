@@ -73,7 +73,7 @@ internal class MetadataConverter(private val docsHolder: DocumentablesHolder) {
                 libraryMetadata = libraryMetadata,
                 sourceLinkUrl = sourceUrl,
                 versionMetadata = versionMetadata,
-            )
+            ),
         )
     }
 
@@ -109,7 +109,7 @@ internal class MetadataConverter(private val docsHolder: DocumentablesHolder) {
                 libraryMetadata = if (includeAdditionalMetadata) libraryMetadata else null,
                 sourceLinkUrl = sourceLink,
                 versionMetadata = versionMetadata,
-            )
+            ),
         )
     }
 
@@ -133,7 +133,7 @@ internal class MetadataConverter(private val docsHolder: DocumentablesHolder) {
                 libraryMetadata = if (includeAdditionalMetadata) libraryMetadata else null,
                 sourceLinkUrl = sourceLink,
                 versionMetadata = versionMetadata,
-            )
+            ),
         )
     }
 
@@ -161,7 +161,7 @@ internal class MetadataConverter(private val docsHolder: DocumentablesHolder) {
      * current class being processed and append a release URL. Otherwise, return null.
      */
     private fun DClasslike.findMatchingVersionMetadata(
-        releaseNotesUrl: String?
+        releaseNotesUrl: String?,
     ): VersionMetadataComponent? {
         val classVersionMetadata = docsHolder.versionMetadataMap[dri.fullName]
 
@@ -179,7 +179,7 @@ internal class MetadataConverter(private val docsHolder: DocumentablesHolder) {
      * current function being processed and append a release URL. Otherwise, return null.
      */
     private fun DFunction.findMatchingVersionMetadata(
-        releaseNotesUrl: String?
+        releaseNotesUrl: String?,
     ): VersionMetadataComponent? {
         val classVersionMetadata = docsHolder.versionMetadataMap[containingClassName()]
         val methodVersionMetadata =
@@ -201,7 +201,7 @@ internal class MetadataConverter(private val docsHolder: DocumentablesHolder) {
      * for metadata of the getter if metadata can't be found for the property itself.
      */
     private fun DProperty.findMatchingVersionMetadata(
-        releaseNotesUrl: String?
+        releaseNotesUrl: String?,
     ): VersionMetadataComponent? {
         val classVersionMetadata = docsHolder.versionMetadataMap[containingClassName()]
         val propertyVersionMetadata = classVersionMetadata?.fieldVersions?.get(name)

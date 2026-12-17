@@ -28,29 +28,28 @@ import kotlinx.html.id
 
 /** Default implementation of a VersionMetadataComponent. */
 internal data class DefaultVersionMetadataComponent(
-    override val data: VersionMetadataComponent.Params
+    override val data: VersionMetadataComponent.Params,
 ) : VersionMetadataComponent {
 
-    override fun render(into: FlowContent): Unit =
-        into.run {
-            div {
-                id = "version-metadata"
-                data.addedIn?.let {
-                    div {
-                        id = "added-in"
-                        +"Added in "
-                        it.render(into)
-                    }
+    override fun render(into: FlowContent): Unit = into.run {
+        div {
+            id = "version-metadata"
+            data.addedIn?.let {
+                div {
+                    id = "added-in"
+                    +"Added in "
+                    it.render(into)
                 }
-                data.deprecatedIn?.let {
-                    div {
-                        id = "deprecated-in"
-                        +"Deprecated in "
-                        it.render(into)
-                    }
+            }
+            data.deprecatedIn?.let {
+                div {
+                    id = "deprecated-in"
+                    +"Deprecated in "
+                    it.render(into)
                 }
             }
         }
+    }
 
     override fun toString() =
         "Version information:" +
@@ -73,12 +72,12 @@ internal data class DefaultVersionMetadataComponent(
                 VersionMetadataComponent.Params(
                     addedIn = addedIn?.let { createVersionLinkFromBase(it, baseUrl) },
                     deprecatedIn = deprecatedIn?.let { createVersionLinkFromBase(it, baseUrl) },
-                )
+                ),
             )
 
         /** Generate mapping of each class to its API metadata */
         fun convertJsonVersionMetadataToVersionMap(
-            versionMetadataList: List<JsonVersionMetadata>
+            versionMetadataList: List<JsonVersionMetadata>,
         ): Map<String, ClassVersionMetadata> {
             val versionMetadataMap = hashMapOf<String, ClassVersionMetadata>()
             versionMetadataList.forEach { versionMetadata ->

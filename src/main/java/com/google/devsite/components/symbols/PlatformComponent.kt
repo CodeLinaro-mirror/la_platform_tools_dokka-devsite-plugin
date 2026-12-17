@@ -80,16 +80,15 @@ fun Platform.shortName() =
         WASM -> "WASM"
     }
 
-fun Platform.render(into: FlowContent) =
-    into.run {
-        when (this@render) {
-            WASM,
-            JS,
-            NATIVE,
-            COMMON -> +shortName()
-            JVM -> span(classes = "material-symbols-outlined") { +"android" }
-        }
+fun Platform.render(into: FlowContent) = into.run {
+    when (this@render) {
+        WASM,
+        JS,
+        NATIVE,
+        COMMON -> +shortName()
+        JVM -> span(classes = "material-symbols-outlined") { +"android" }
     }
+}
 
 fun Platform.devsiteId() = "platform-${selectorDisplayName()}"
 

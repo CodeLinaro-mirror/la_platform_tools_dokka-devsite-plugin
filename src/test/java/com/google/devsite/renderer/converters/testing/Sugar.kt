@@ -60,17 +60,17 @@ internal fun ClassIndex.items(size: Int?) = data.alphabetizedClasses.entries.ite
 internal fun ClassIndex.item() = items(1).single()
 
 internal fun <T : ContextFreeComponent, V : ContextFreeComponent> SummaryList<
-    TableRowSummaryItem<T, V>
+    TableRowSummaryItem<T, V>,
 >
     .item() = items(1).single()
 
 internal fun <T : ContextFreeComponent, V : ContextFreeComponent> SummaryList<
-    TableRowSummaryItem<T, V>
+    TableRowSummaryItem<T, V>,
 >
     .items(size: Int? = null) = data.items.items(size)
 
 internal fun <T : ContextFreeComponent, V : ContextFreeComponent> SummaryList<
-    TableRowSummaryItem<T, V>
+    TableRowSummaryItem<T, V>,
 >
     .single() = items().single()
 

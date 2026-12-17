@@ -144,7 +144,7 @@ internal class FilePathProviderTest(private val displayLanguage: Language) :
                                 TypeConstructor(
                                     fullyQualifiedName = "kotlin.Int",
                                     params = emptyList(),
-                                )
+                                ),
                             ),
                     ),
             )
@@ -481,7 +481,8 @@ internal class FilePathProviderTest(private val displayLanguage: Language) :
             DRI(
                 packageName = "androidx.example",
                 classNames = "Foo.FooCompanion",
-                callable = Callable(name = "nonHoistedVal", params = emptyList(), isProperty = true),
+                callable =
+                    Callable(name = "nonHoistedVal", params = emptyList(), isProperty = true),
             )
         val reference = pathProviderForModule(module).forReference(dri)
         assertThat(reference.name).isEqualTo(propertyName)
@@ -540,7 +541,7 @@ internal class FilePathProviderTest(private val displayLanguage: Language) :
                     """
                     @Composable fun TestComposable() = Unit
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
             val dri =
                 DRI(
@@ -593,7 +594,11 @@ internal class FilePathProviderTest(private val displayLanguage: Language) :
                 packageName = "androidx.example",
                 classNames = "Foo",
                 callable =
-                    Callable(name = "hasSpecialGetterName", params = emptyList(), isProperty = true),
+                    Callable(
+                        name = "hasSpecialGetterName",
+                        params = emptyList(),
+                        isProperty = true,
+                    ),
             )
         val specialGetterReference = pathProviderForModule(module).forReference(specialGetterDri)
         assertThat(specialGetterReference.name).isEqualTo("hasSpecialGetterName")

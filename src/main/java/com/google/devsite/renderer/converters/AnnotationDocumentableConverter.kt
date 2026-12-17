@@ -126,11 +126,11 @@ internal class AnnotationDocumentableConverter(
         when (this) {
             is StringValue ->
                 DefaultNamedValueAnnotationParameter(
-                    NamedValueAnnotationParameter.Params(name, "\"${asString()}\"")
+                    NamedValueAnnotationParameter.Params(name, "\"${asString()}\""),
                 )
             is LiteralValue ->
                 DefaultNamedValueAnnotationParameter(
-                    NamedValueAnnotationParameter.Params(name, asString())
+                    NamedValueAnnotationParameter.Params(name, asString()),
                 )
             is EnumValue ->
                 DefaultLinkedValueAnnotationParameter(
@@ -149,30 +149,30 @@ internal class AnnotationDocumentableConverter(
                                             .also { it[EnumEntryDRIExtra] = EnumEntryDRIExtra }
                                             .encode(),
                                 )
-                            }
+                            },
                         ),
-                    )
+                    ),
                 )
             is ClassValue ->
                 DefaultLinkedValueAnnotationParameter(
                     LinkedValueAnnotationParameter.Params(
                         name,
                         pathProvider.linkForReference(classDRI),
-                    )
+                    ),
                 )
             is ArrayValue ->
                 DefaultArrayValueAnnotationParameter(
                     ArrayValueAnnotationParameter.Params(
                         name,
                         innerAnnotationParameters = value.map { it.toComponent() },
-                    )
+                    ),
                 )
             is AnnotationValue ->
                 DefaultAnnotationValueAnnotationParameter(
                     AnnotationValueAnnotationParameter.Params(
                         name,
                         annotationComponentValue = annotation.toDackkaAnnotation(),
-                    )
+                    ),
                 )
         }
 

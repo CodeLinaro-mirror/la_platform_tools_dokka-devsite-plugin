@@ -62,14 +62,13 @@ internal class RootDocumentableConverter(
         val allClasses = docsHolder.allClasslikesToDisplay()
         // Custom sorting for this because of the alphabetization scheme. Grouping preserves sort.
         val alphabetizedClasses = allClasses.sortedBy { it.name() }.groupBy(::categorizeClasslikes)
-        val componentClasses =
-            alphabetizedClasses.mapValues { (_, nodes) ->
-                DefaultSummaryList(
-                    SummaryList.Params(
-                        items = nodes.map { javadocConverter.summaryForDocumentable(it) }
-                    )
-                )
-            }
+        val componentClasses = alphabetizedClasses.mapValues { (_, nodes) ->
+            DefaultSummaryList(
+                SummaryList.Params(
+                    items = nodes.map { javadocConverter.summaryForDocumentable(it) },
+                ),
+            )
+        }
 
         return DefaultDevsitePage(
             DevsitePage.Params(
@@ -81,7 +80,7 @@ internal class RootDocumentableConverter(
                     DefaultClassIndex(ClassIndex.Params(pathProvider.packages, componentClasses)),
                 metadataComponent = null,
                 includedHeadTagPath = pathProvider.includedHeadTagsPath,
-            )
+            ),
         )
     }
 
@@ -97,8 +96,8 @@ internal class RootDocumentableConverter(
                             .filter {
                                 it.name != "[root]"
                             } // this synthetic package has broken self-links
-                            .map { javadocConverter.summaryForDocumentable(it) }
-                )
+                            .map { javadocConverter.summaryForDocumentable(it) },
+                ),
             )
 
         return DefaultDevsitePage(
@@ -109,11 +108,11 @@ internal class RootDocumentableConverter(
                 title = "Package Index",
                 content =
                     DefaultPackageIndex(
-                        PackageIndex.Params(pathProvider.classes, componentPackages)
+                        PackageIndex.Params(pathProvider.classes, componentPackages),
                     ),
                 metadataComponent = null,
                 includedHeadTagPath = pathProvider.includedHeadTagsPath,
-            )
+            ),
         )
     }
 
@@ -150,7 +149,7 @@ internal class RootDocumentableConverter(
                 composablesUrl = composablesUrl,
                 modifiersUrl = modifiersUrl,
                 packages = packageComponents,
-            )
+            ),
         )
     }
 
@@ -185,8 +184,8 @@ internal class RootDocumentableConverter(
                     items =
                         functionGroups
                             .sortedBy { it.name }
-                            .map { javadocConverter.summaryForDocumentable(it) }
-                )
+                            .map { javadocConverter.summaryForDocumentable(it) },
+                ),
             )
         return DefaultDevsitePage(
             DevsitePage.Params(
@@ -197,7 +196,7 @@ internal class RootDocumentableConverter(
                 content = DefaultFunctionGroupIndex(FunctionGroupIndex.Params(summaryList)),
                 metadataComponent = null,
                 includedHeadTagPath = pathProvider.includedHeadTagsPath,
-            )
+            ),
         )
     }
 
@@ -246,7 +245,7 @@ internal class RootDocumentableConverter(
                 objects = if (displayLanguage == Language.KOTLIN) objects else emptyList(),
                 composables = composables,
                 modifiers = modifiers,
-            ) // Typealiases do not appear in the toc because they do not get their own pages
+            ), // Typealiases do not appear in the toc because they do not get their own pages
         )
     }
 

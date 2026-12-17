@@ -177,7 +177,7 @@ internal abstract class PackageDocumentableConverter(
                             topLevelFunctions = topLevelFunctions.await(),
                             extensionProperties = extensionProperties.await(),
                             extensionFunctions = extensionFunctions.await(),
-                        )
+                        ),
                     ),
                 metadataComponent = null,
                 includedHeadTagPath = pathProvider.includedHeadTagsPath,
@@ -189,58 +189,56 @@ internal abstract class PackageDocumentableConverter(
                             // Aggregate all classlikes, functions, and properties. If available (it
                             // is for functions and properties), the anchor is used to enable
                             // devsite search to link directly to the item.
-                            properties =
-                                buildList {
-                                        addAll(interfaceList)
-                                        addAll(classList)
-                                        addAll(enumList)
-                                        addAll(objectList)
-                                        addAll(exceptionList)
-                                        addAll(annotationList)
-                                        addAll(typeAliasList)
-                                        addAll(
-                                            dPackage.functions.sortedWith(
-                                                // First group any extension functions by receiver
-                                                // type (non-extension functions will appear first).
-                                                compareBy<DFunction> {
-                                                        it.receiver?.type?.driOrNull?.toString()
-                                                    }
-                                                    // Then sort by signature.
-                                                    .then(functionSignatureComparator)
-                                            )
-                                        )
-                                        addAll(
-                                            dPackage.properties.sortedWith(
-                                                simpleDocumentableComparator
-                                            )
-                                        )
-                                    }
+                            properties = buildList {
+                                    addAll(interfaceList)
+                                    addAll(classList)
+                                    addAll(enumList)
+                                    addAll(objectList)
+                                    addAll(exceptionList)
+                                    addAll(annotationList)
+                                    addAll(typeAliasList)
+                                    addAll(
+                                        dPackage.functions.sortedWith(
+                                            // First group any extension functions by receiver
+                                            // type (non-extension functions will appear first).
+                                            compareBy<DFunction> {
+                                                    it.receiver?.type?.driOrNull?.toString()
+                                                }
+                                                // Then sort by signature.
+                                                .then(functionSignatureComparator),
+                                        ),
+                                    )
+                                    addAll(
+                                        dPackage.properties.sortedWith(
+                                            simpleDocumentableComparator,
+                                        ),
+                                    )
+                                }
                                     .mapNotNull { it.dri.callable?.anchor() ?: it.name },
-                        )
+                        ),
                     ),
-            )
+            ),
         )
     }
 
     private fun functionsToSummary(functions: List<DFunction>): FunctionSummaryList {
-        val components =
-            functions.mapNotNull {
-                val modifierHints =
-                    ModifierHints(
-                        displayLanguage = displayLanguage,
-                        type = DFunction::class.java,
-                        containingType = DPackage::class.java,
-                        isFromJava = it.isFromJava(),
-                        isSummary = true,
-                    )
-                functionToSummaryConverter(it, modifierHints)
-            }
+        val components = functions.mapNotNull {
+            val modifierHints =
+                ModifierHints(
+                    displayLanguage = displayLanguage,
+                    type = DFunction::class.java,
+                    containingType = DPackage::class.java,
+                    isFromJava = it.isFromJava(),
+                    isSummary = true,
+                )
+            functionToSummaryConverter(it, modifierHints)
+        }
 
         return DefaultSummaryList(SummaryList.Params(items = components))
     }
 
     private fun functionsToDetail(
-        functions: List<DFunction>
+        functions: List<DFunction>,
     ): List<SymbolDetail<FunctionSignature>> {
         return functions.mapNotNull {
             val modifierHints =
@@ -256,24 +254,23 @@ internal abstract class PackageDocumentableConverter(
     }
 
     private fun propertiesToSummary(properties: List<DProperty>): PropertySummaryList {
-        val components =
-            properties.mapNotNull {
-                val modifierHints =
-                    ModifierHints(
-                        displayLanguage = displayLanguage,
-                        type = DProperty::class.java,
-                        containingType = DPackage::class.java,
-                        isFromJava = it.isFromJava(),
-                        isSummary = true,
-                    )
-                propertyToSummaryConverter(it, modifierHints)
-            }
+        val components = properties.mapNotNull {
+            val modifierHints =
+                ModifierHints(
+                    displayLanguage = displayLanguage,
+                    type = DProperty::class.java,
+                    containingType = DPackage::class.java,
+                    isFromJava = it.isFromJava(),
+                    isSummary = true,
+                )
+            propertyToSummaryConverter(it, modifierHints)
+        }
 
         return DefaultSummaryList(SummaryList.Params(items = components))
     }
 
     private fun propertiesToDetail(
-        properties: List<DProperty>
+        properties: List<DProperty>,
     ): List<SymbolDetail<PropertySignature>> {
         return properties.mapNotNull {
             val modifierHints =

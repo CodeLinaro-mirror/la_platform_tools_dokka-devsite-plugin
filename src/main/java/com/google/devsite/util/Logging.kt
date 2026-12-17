@@ -56,7 +56,7 @@ internal fun DokkaLogger.printWarningFor(
  * synthetic.
  */
 internal fun Documentable.getErrorLocation(
-    sourceSet: DokkaConfiguration.DokkaSourceSet = getExpectOrCommonSourceSet()
+    sourceSet: DokkaConfiguration.DokkaSourceSet = getExpectOrCommonSourceSet(),
 ): String? {
     // If this isn't WithSources, it is expected that there is no file location
     if (this !is WithSources) return "File location could not be determined."

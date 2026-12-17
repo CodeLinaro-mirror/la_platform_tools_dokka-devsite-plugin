@@ -123,7 +123,7 @@ internal class ComposeProperties(
                 // type (non-extension functions will appear first).
                 compareBy<DFunction> { it.receiver?.type?.driOrNull?.toString() }
                     // Then sort by signature.
-                    .then(functionSignatureComparator)
+                    .then(functionSignatureComparator),
             )
 
         /** The name shared by all functions in this group. */
@@ -134,7 +134,7 @@ internal class ComposeProperties(
                 .let { names ->
                     names.singleOrNull()
                         ?: error(
-                            "All functions in a DFunctionGroup must have the same name (found: $names)"
+                            "All functions in a DFunctionGroup must have the same name (found: $names)",
                         )
                 }
 
@@ -146,7 +146,7 @@ internal class ComposeProperties(
                 .let { packages ->
                     packages.singleOrNull()
                         ?: error(
-                            "All functions in a DFunctionGroup must have the same package (found: $packages)"
+                            "All functions in a DFunctionGroup must have the same package (found: $packages)",
                         )
                 }
 
@@ -203,7 +203,7 @@ internal class ComposeProperties(
  * is [Language.JAVA] because these functions are not intended to be used by Java clients).
  */
 internal fun DPackage.composables(
-    displayLanguage: Language
+    displayLanguage: Language,
 ): List<ComposeProperties.DFunctionGroup> {
     return when (displayLanguage) {
         Language.KOTLIN -> extra[ComposeProperties.PropertyKey]?.composables ?: emptyList()
@@ -216,7 +216,7 @@ internal fun DPackage.composables(
  * [Language.JAVA] because these functions are not intended to be used by Java clients).
  */
 internal fun DPackage.composeModifiers(
-    displayLanguage: Language
+    displayLanguage: Language,
 ): List<ComposeProperties.DFunctionGroup> {
     return when (displayLanguage) {
         Language.KOTLIN -> extra[ComposeProperties.PropertyKey]?.modifiers ?: emptyList()

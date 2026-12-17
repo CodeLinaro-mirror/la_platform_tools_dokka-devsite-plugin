@@ -38,7 +38,7 @@ class DefaultFunctionGroupIndexTest {
   <div>noop</div>
 </body>
             """
-                    .trim()
+                    .trim(),
             )
     }
 }

@@ -32,7 +32,7 @@ class DefaultTableOfContentsTest {
                     composablesUrl = null,
                     modifiersUrl = null,
                     packages = listOf(NoopTocPackage, NoopTocPackage),
-                )
+                ),
             )
 
         val output = buildString { component.render(this) }.trim()
@@ -51,7 +51,7 @@ noop
 
 noop
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -65,7 +65,7 @@ noop
                     composablesUrl = "composables.html",
                     modifiersUrl = null,
                     packages = listOf(NoopTocPackage, NoopTocPackage),
-                )
+                ),
             )
 
         val output = buildString { component.render(this) }.trim()
@@ -87,7 +87,7 @@ noop
 
 noop
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -101,7 +101,7 @@ noop
                     composablesUrl = null,
                     modifiersUrl = "modifiers.html",
                     packages = listOf(NoopTocPackage, NoopTocPackage),
-                )
+                ),
             )
 
         val output = buildString { component.render(this) }.trim()
@@ -123,7 +123,7 @@ noop
 
 noop
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -137,7 +137,7 @@ noop
                     composablesUrl = "composables.html",
                     modifiersUrl = "modifiers.html",
                     packages = listOf(NoopTocPackage, NoopTocPackage),
-                )
+                ),
             )
 
         val output = buildString { component.render(this) }.trim()
@@ -162,7 +162,7 @@ noop
 
 noop
             """
-                    .trim()
+                    .trim(),
             )
     }
 }

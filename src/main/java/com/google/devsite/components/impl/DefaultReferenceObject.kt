@@ -25,32 +25,31 @@ import kotlinx.html.meta
 /** See https://developers.google.com/devsite/reference/microdata/referenceobject */
 internal data class DefaultReferenceObject(override val data: ReferenceObject.Params) :
     ReferenceObject {
-    override fun render(into: FlowContent) =
-        into.run {
-            div {
-                // The itemscope attribute doesn't need a value, but kotlinx.html requires one.
-                attributes["itemscope"] = ""
-                attributes["itemtype"] = "http://developers.google.com/ReferenceObject"
+    override fun render(into: FlowContent) = into.run {
+        div {
+            // The itemscope attribute doesn't need a value, but kotlinx.html requires one.
+            attributes["itemscope"] = ""
+            attributes["itemtype"] = "http://developers.google.com/ReferenceObject"
+            meta {
+                itemProp = "name"
+                content = data.name
+            }
+            data.path?.let {
                 meta {
-                    itemProp = "name"
-                    content = data.name
-                }
-                data.path?.let {
-                    meta {
-                        itemProp = "path"
-                        content = it
-                    }
-                }
-                for (property in data.properties) {
-                    meta {
-                        itemProp = "property"
-                        content = property
-                    }
-                }
-                meta {
-                    itemProp = "language"
-                    content = data.language.name
+                    itemProp = "path"
+                    content = it
                 }
             }
+            for (property in data.properties) {
+                meta {
+                    itemProp = "property"
+                    content = property
+                }
+            }
+            meta {
+                itemProp = "language"
+                content = data.language.name
+            }
         }
+    }
 }

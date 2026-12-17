@@ -26,7 +26,7 @@ class DefaultTocPackageTest {
     fun `Toc package with empty types renders correctly`() {
         val component =
             DefaultTocPackage(
-                Params(name = "androidx.example", packageUrl = "androidx/example/package-summary")
+                Params(name = "androidx.example", packageUrl = "androidx/example/package-summary"),
             )
 
         val output = buildString { component.render(this) }.trim()
@@ -37,7 +37,7 @@ class DefaultTocPackageTest {
 - title: "androidx.example"
   path: "androidx/example/package-summary"
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -55,7 +55,7 @@ class DefaultTocPackageTest {
                     annotations = listOf(Type("Annotation", "link")),
                     composables = listOf(Type("Composable", "link")),
                     modifiers = listOf(Type("Modifier", "link")),
-                )
+                ),
             )
 
         val output = buildString { component.render(this) }.trim()
@@ -109,7 +109,7 @@ class DefaultTocPackageTest {
     - title: "Modifier"
       path: "link"
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -121,7 +121,7 @@ class DefaultTocPackageTest {
                     name = "androidx.example",
                     packageUrl = "androidx/example/package-summary",
                     interfaces = listOf(Type("InterfaceA", "link/a"), Type("InterfaceB", "link/b")),
-                )
+                ),
             )
 
         val output = buildString { component.render(this) }.trim()
@@ -141,7 +141,7 @@ class DefaultTocPackageTest {
     - title: "InterfaceB"
       path: "link/b"
             """
-                    .trim()
+                    .trim(),
             )
     }
 }

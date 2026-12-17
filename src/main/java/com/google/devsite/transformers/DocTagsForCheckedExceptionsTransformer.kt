@@ -27,7 +27,7 @@ class DocTagsForCheckedExceptionsTransformer(private val tracer: Tracer) : Docum
                 packages =
                     original.packages.map { p ->
                         p.copy(classlikes = p.classlikes.map(::transformClasslike))
-                    }
+                    },
             )
         }
 

@@ -38,7 +38,7 @@ class PropagatedDocTagsTransformerTest : BaseTransformerTest() {
                 /** Docs on getter */
                 public int getFoo() { return foo; }
             }
-            """
+            """,
         ) { dModule ->
             val fooProperty = dModule.packages.single().classlikes.single().properties.single()
             fooProperty.assertDocContents("Docs on getter")
@@ -55,7 +55,7 @@ class PropagatedDocTagsTransformerTest : BaseTransformerTest() {
             val foo: Int
                 /** Docs on getter */
                 get() = 0
-            """
+            """,
         ) { dModule ->
             val fooProperty = dModule.packages.single().properties.single()
             fooProperty.assertDocContents("Docs on getter")
@@ -75,7 +75,7 @@ class PropagatedDocTagsTransformerTest : BaseTransformerTest() {
                 /** Docs on getter */
                 public int getFoo() { return foo; }
             }
-            """
+            """,
         ) { dModule ->
             val fooProperty = dModule.packages.single().classlikes.single().properties.single()
             fooProperty.assertDocContents("Docs on property")
@@ -93,7 +93,7 @@ class PropagatedDocTagsTransformerTest : BaseTransformerTest() {
             val foo: Int
                 /** Docs on getter */
                 get() = 0
-            """
+            """,
         ) { dModule ->
             val fooProperty = dModule.packages.single().properties.single()
             fooProperty.assertDocContents("Docs on property")
@@ -109,7 +109,7 @@ class PropagatedDocTagsTransformerTest : BaseTransformerTest() {
             package com.sample
             /** Docs on class */
             class FooList(private val list: List<String>): List<String> by list
-            """
+            """,
         ) { dModule ->
             val sizeProperty = dModule.packages.single().classlikes.single().properties.single()
             sizeProperty.assertDocContents("")

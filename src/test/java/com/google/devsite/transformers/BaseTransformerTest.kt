@@ -35,8 +35,8 @@ abstract class BaseTransformerTest :
         TestLogger(
             DokkaConsoleLogger(LoggingLevel.WARN) {
                 // Skip printing the message to stdout
-            }
-        )
+            },
+        ),
     ) {
 
     /** The configuration to use in tests if an override is not provided to [testTransformer]. */
@@ -44,7 +44,7 @@ abstract class BaseTransformerTest :
 
     /** Creates a configuration with a simple jvm source set and the [pluginsConfiguration]. */
     protected fun createDokkaConfiguration(
-        pluginsConfiguration: MutableList<PluginConfigurationImpl>
+        pluginsConfiguration: MutableList<PluginConfigurationImpl>,
     ): DokkaConfigurationImpl {
         return dokkaConfiguration {
             sourceSets {

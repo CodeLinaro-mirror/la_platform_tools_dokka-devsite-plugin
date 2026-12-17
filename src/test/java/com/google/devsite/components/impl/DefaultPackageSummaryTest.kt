@@ -54,7 +54,7 @@ class DefaultPackageSummaryTest {
   <p>Hello World!</p>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -73,7 +73,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -92,7 +92,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -111,7 +111,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -199,7 +199,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -218,7 +218,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -238,7 +238,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -283,7 +283,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -309,7 +309,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -335,7 +335,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -361,7 +361,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -387,7 +387,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -413,7 +413,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -432,7 +432,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -451,7 +451,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -479,7 +479,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -535,7 +535,7 @@ class DefaultPackageSummaryTest {
   <div>noop</div>
 </div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -586,6 +586,6 @@ class DefaultPackageSummaryTest {
                 topLevelFunctions = topLevelFunctions,
                 extensionProperties = extensionProperties,
                 extensionFunctions = extensionFunctions,
-            )
+            ),
         )
 }

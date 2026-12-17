@@ -21,32 +21,31 @@ import com.google.devsite.components.pages.TableOfContents
 /** Default implementation of the toc. */
 internal data class DefaultTableOfContents(override val data: TableOfContents.Params) :
     TableOfContents {
-    override fun render(into: StringBuilder) =
-        into.run {
-            appendLine("toc:")
+    override fun render(into: StringBuilder) = into.run {
+        appendLine("toc:")
 
-            appendLine("- title: \"Class Index\"")
-            appendLine("  path: \"${data.classesUrl}\"")
+        appendLine("- title: \"Class Index\"")
+        appendLine("  path: \"${data.classesUrl}\"")
+        appendLine()
+        appendLine("- title: \"Package Index\"")
+        appendLine("  path: \"${data.packagesUrl}\"")
+
+        if (data.composablesUrl != null) {
             appendLine()
-            appendLine("- title: \"Package Index\"")
-            appendLine("  path: \"${data.packagesUrl}\"")
-
-            if (data.composablesUrl != null) {
-                appendLine()
-                appendLine("- title: \"Composable Index\"")
-                appendLine("  path: \"${data.composablesUrl}\"")
-            }
-            if (data.modifiersUrl != null) {
-                appendLine()
-                appendLine("- title: \"Modifier Index\"")
-                appendLine("  path: \"${data.modifiersUrl}\"")
-            }
-
-            for (packageSection in data.packages) {
-                appendLine()
-                packageSection.render(this)
-            }
+            appendLine("- title: \"Composable Index\"")
+            appendLine("  path: \"${data.composablesUrl}\"")
         }
+        if (data.modifiersUrl != null) {
+            appendLine()
+            appendLine("- title: \"Modifier Index\"")
+            appendLine("  path: \"${data.modifiersUrl}\"")
+        }
+
+        for (packageSection in data.packages) {
+            appendLine()
+            packageSection.render(this)
+        }
+    }
 
     override fun toString() =
         "Table of contents. Classes at ${data.classesUrl}, " +

@@ -34,7 +34,7 @@ class DefaultFunctionGroupPageTest {
                     header = null,
                     summary = NoopSummaryList(),
                     detail = listOf(NoopSymbolDetailF, NoopSymbolDetailF),
-                )
+                ),
             )
 
         val output = createHTML().div { component.render(this) }.trim()
@@ -51,7 +51,7 @@ class DefaultFunctionGroupPageTest {
                   <div>noop</div>
                 </div>
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
     }
 
@@ -63,7 +63,7 @@ class DefaultFunctionGroupPageTest {
                     header = DefaultDevsitePlatformSelector(listOf(Platform.COMMON)),
                     summary = NoopSummaryList(),
                     detail = listOf(NoopSymbolDetailF, NoopSymbolDetailF),
-                )
+                ),
             )
 
         val output = createHTML().div { component.render(this) }.trim()
@@ -81,7 +81,7 @@ class DefaultFunctionGroupPageTest {
                   <div>noop</div>
                 </div>
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
     }
 }

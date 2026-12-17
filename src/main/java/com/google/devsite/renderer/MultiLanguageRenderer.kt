@@ -65,7 +65,7 @@ internal class MultiLanguageRenderer(
             render(
                 (root as ModulePageNode).documentables.single() as DModule,
                 DefaultExternalDokkaLocationProvider(
-                    dokkaLocationProvider = DokkaLocationProvider(root, context)
+                    dokkaLocationProvider = DokkaLocationProvider(root, context),
                 ),
             )
         }
@@ -76,7 +76,7 @@ internal class MultiLanguageRenderer(
         runBlocking(Dispatchers.Default) {
             val libraryMetadataArray =
                 JsonLibraryMetadata.getMetadataFromFile(
-                    devsiteConfiguration.libraryMetadataFilename.orEmpty()
+                    devsiteConfiguration.libraryMetadataFilename.orEmpty(),
                 )
             val fileMetadataMap = LibraryMetadata.convertJsonMetadataToFileMap(libraryMetadataArray)
 
@@ -90,7 +90,7 @@ internal class MultiLanguageRenderer(
                     JsonVersionMetadata.getMetadataFromFile(versionMetadataFilename)
                 versionMetadataMap +=
                     DefaultVersionMetadataComponent.convertJsonVersionMetadataToVersionMap(
-                        versionMetadataArray
+                        versionMetadataArray,
                     )
             }
 

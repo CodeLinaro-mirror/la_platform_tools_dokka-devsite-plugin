@@ -117,7 +117,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
   <p><h2>Second level</h2> <h3>Third level</h3></p>
 </body>
             """
-                    .trim()
+                    .trim(),
             )
 
         val moduleJ =
@@ -141,7 +141,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
   <h3>Third level</h3>
 </body>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -246,7 +246,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
   <p>Hello World! Docs with period issue, e.g. this/e.g. this.</p>
 </body>
                 """
-                        .trim()
+                        .trim(),
                 )
 
             val detail = module.documentation(doc = { this.clazz() }).item() as DescriptionComponent
@@ -259,7 +259,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
   <p>Hello World! Docs with period issue, e.g. this/e.g. this.${separator}A second line of desc. A third line of desc.</p>
 </body>
             """
-                        .trim()
+                        .trim(),
                 )
 
             val dComponents = detail.data.components
@@ -298,7 +298,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
   <p>The non-biometric credential used to secure the device (i.e. PIN, pattern, or password).</p>
 </body>
             """
-                    .trim()
+                    .trim(),
             )
 
         val detail =
@@ -312,7 +312,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
   <p>The non-biometric credential used to secure the device (i.e. PIN, pattern, or password). This should typically only be used in combination with a biometric auth type, such as BIOMETRIC_WEAK.</p>
 </body>
         """
-                    .trim()
+                    .trim(),
             )
 
         val dComponents = detail.data.components
@@ -367,7 +367,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
   </table>
 </body>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -412,7 +412,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
   </table>
 </body>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -629,7 +629,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
             .contains(
                 "WARN: SRC_DIR/main/kotlin/androidx/example/Test.kt:7 Unable to find what is " +
                     "referred to by \"@param baz\" in DFunction Foo, with contents: Buzzbuzzbuzz in " +
-                    "DFunction Foo"
+                    "DFunction Foo",
             )
     }
 
@@ -787,7 +787,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         """
                 .render()
                 .documentation(
-                    doc = { this.packages.single().classlikes.single().properties.single() }
+                    doc = { this.packages.single().classlikes.single().properties.single() },
                 )
                 .single() as DescriptionComponent
 
@@ -808,7 +808,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
             .contains(
                 "WARN: SRC_DIR/main/kotlin/androidx/example/Test.kt:5 Unable to find what is referred" +
                     " to by \"@param NOT_A_REAL_PARAM\" in DFunction foo, with contents: aaaaaa in " +
-                    "DFunction foo"
+                    "DFunction foo",
             )
     }
 
@@ -1101,13 +1101,13 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         assertThat(functionRow.data.description.text())
             .isEqualTo(
                 "Function that runs on each " +
-                    "loaded item, returning items of a potentially new type."
+                    "loaded item, returning items of a potentially new type.",
             )
         assertThat(toValueTitle.data.name).isEqualTo("ToValue")
         assertThat(toValueTitle.projectionName()).isEqualTo("String")
         assertThat(toValueRow.data.description.text())
             .isEqualTo(
-                "Type of items produced by the " + "new DataSource, from the passed function."
+                "Type of items produced by the " + "new DataSource, from the passed function.",
             )
     }
 
@@ -1214,7 +1214,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
                     A(
                         children = listOf(Text("google")),
                         params = mapOf("href" to "https://google.com"),
-                    )
+                    ),
                 )
             assertThat(fooLinks[1])
                 .isEqualTo(
@@ -1222,9 +1222,9 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
                         children = listOf(Text("Material Design time picker")),
                         params =
                             mapOf(
-                                "href" to "https://m3.material.io/components/time-pickers/overview"
+                                "href" to "https://m3.material.io/components/time-pickers/overview",
                             ),
-                    )
+                    ),
                 )
         }
     }
@@ -1255,7 +1255,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         assertThat(see2.link().name).isEqualTo("Multi-window support")
         assertThat(see2.link().url)
             .isEqualTo(
-                "https://developer.android.com/guide/topics/large-screens/multi-window-support#dnd"
+                "https://developer.android.com/guide/topics/large-screens/multi-window-support#dnd",
             )
     }
 
@@ -1574,7 +1574,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         assertThat(functionDesc.text())
             .isEqualTo(
                 "Below is a sample of a simple database." +
-                    "  // File: Song.java\n @ Entity\npublic class Song {"
+                    "  // File: Song.java\n @ Entity\npublic class Song {",
             )
         assertThat(functionDesc.data.components.last()).isInstanceOf(Pre::class.java)
     }
@@ -1724,7 +1724,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         assertThat(logs)
             .contains(
                 "WARN: SRC_DIR/main/java/androidx/example/Test.java:16 Do not {@link the " +
-                    "exception type in `@throws if I try to linkify` in DFunction foo"
+                    "exception type in `@throws if I try to linkify` in DFunction foo",
             )
         outputStream.reset()
         moduleJ2.throwsTable().item()
@@ -1732,7 +1732,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
             .contains(
                 "WARN: SRC_DIR/main/java/androidx/example/Test.java:16 Do not use 'an' before the" +
                     " exception type in `@throws IllegalStateException if my syntax is bad` in " +
-                    "DFunction foo"
+                    "DFunction foo",
             )
         outputStream.reset()
         moduleK1.throwsTable().item()
@@ -1740,7 +1740,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
             .containsExactly(
                 "WARN: SRC_DIR/main/kotlin/androidx/example/Test.kt:6 Do not use 'an' " +
                     "before the exception type in `@throws IllegalStateException if my syntax is " +
-                    "bad` in DFunction foo"
+                    "bad` in DFunction foo",
             )
         outputStream.reset()
         val throwsBad4 = moduleJ3.throwsTable().item()
@@ -1770,7 +1770,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         assertThat(throwsFine1.data.title.link().url)
             .isEqualTo(
                 "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/" +
-                    "-illegal-state-exception/index.html"
+                    "-illegal-state-exception/index.html",
             )
     }
 
@@ -1806,7 +1806,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         assertThat(illegalStateLink.data.name).isEqualTo("IllegalStateException")
         assertThat(illegalStateLink.data.url)
             .isEqualTo(
-                "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-state-exception/index.html"
+                "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-state-exception/index.html",
             )
         assertThat(illegalState.description.text()).isEqualTo("for a bad state")
     }
@@ -2384,7 +2384,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
             listOf(annotation, documentationCode)
                 .render()
                 .documentation(
-                    doc = { this.packages.single().functions.first { it.name == "myFunction" } }
+                    doc = { this.packages.single().functions.first { it.name == "myFunction" } },
                 )
                 .item() as DescriptionComponent
 
@@ -2429,7 +2429,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
             listOf(annotation, documentationCode)
                 .render()
                 .documentation(
-                    doc = { this.packages.single().functions.first { it.name == "myFunction" } }
+                    doc = { this.packages.single().functions.first { it.name == "myFunction" } },
                 )
                 .item() as DescriptionComponent
         val rendered = documentation.render()
@@ -2468,7 +2468,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
             listOf(annotation, documentationCode)
                 .render()
                 .documentation(
-                    doc = { this.packages.single().functions.first { it.name == "myFunction" } }
+                    doc = { this.packages.single().functions.first { it.name == "myFunction" } },
                 )
                 .item() as DescriptionComponent
         val rendered = documentation.render()
@@ -2507,7 +2507,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
             listOf(annotation, documentationCode)
                 .render()
                 .documentation(
-                    doc = { this.packages.single().functions.first { it.name == "myFunction" } }
+                    doc = { this.packages.single().functions.first { it.name == "myFunction" } },
                 )
                 .item() as DescriptionComponent
         val rendered = documentation.render()
@@ -2741,7 +2741,7 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         // Only a warning for the parent function
         assertThat(logs)
             .containsExactly(
-                "WARN: SRC_DIR/main/kotlin/androidx/example/Test.kt:6 Missing @param tag for parameter `i` in DFunction foo"
+                "WARN: SRC_DIR/main/kotlin/androidx/example/Test.kt:6 Missing @param tag for parameter `i` in DFunction foo",
             )
     }
 
@@ -3044,12 +3044,12 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
 
         assertThat(logs)
             .containsExactly(
-                "WARN: SRC_DIR/main/kotlin/androidx/example/Test.kt:20 Missing @return tag in DFunction regularFun"
+                "WARN: SRC_DIR/main/kotlin/androidx/example/Test.kt:20 Missing @return tag in DFunction regularFun",
             )
     }
 
     private fun DModule.description(
-        doc: DModule.() -> Documentable = ::smartDoc
+        doc: DModule.() -> Documentable = ::smartDoc,
     ): DescriptionComponent {
         val converterHolder = ConverterHolder(this@DocTagConverterTest, this)
         val annotations =

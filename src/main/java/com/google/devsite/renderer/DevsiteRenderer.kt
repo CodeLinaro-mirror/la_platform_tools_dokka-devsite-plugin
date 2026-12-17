@@ -95,7 +95,7 @@ internal class DevsiteRenderer(
         } else if (dPackage.hasComposeProperties()) {
             // Compose is only intended to be used from kotlin.
             docsHolder.logger.warn(
-                "Package ${dPackage.name} is a compose package but is included in java docs"
+                "Package ${dPackage.name} is a compose package but is included in java docs",
             )
         }
     }

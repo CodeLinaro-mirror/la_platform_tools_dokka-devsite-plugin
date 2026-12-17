@@ -45,22 +45,21 @@ class ComposeTransformer(private val tracer: Tracer) : DocumentableTransformer {
         // Find the composables and modifiers in the package.
         val (composableFunctions, modifierAndOtherFunctions) =
             functions.partition { ComposeProperties.isComposable(it) }
-        val modifierFunctions =
-            modifierAndOtherFunctions.filter { ComposeProperties.isModifier(it) }
+        val modifierFunctions = modifierAndOtherFunctions.filter {
+            ComposeProperties.isModifier(it)
+        }
 
         // Group overloads together so that each group has a unique name.
         val composableGroups = composableFunctions.groupBy { it.name }
         val modifierGroups = modifierFunctions.groupBy { it.name }
 
         // Create a DFunctionGroup for each group of same-named functions.
-        val composables =
-            composableGroups.map { (_, composableFunctions) ->
-                ComposeProperties.DFunctionGroup(composableFunctions, COMPOSABLE_TYPE)
-            }
-        val modifiers =
-            modifierGroups.map { (_, modifierFunctions) ->
-                ComposeProperties.DFunctionGroup(modifierFunctions, MODIFIER_TYPE)
-            }
+        val composables = composableGroups.map { (_, composableFunctions) ->
+            ComposeProperties.DFunctionGroup(composableFunctions, COMPOSABLE_TYPE)
+        }
+        val modifiers = modifierGroups.map { (_, modifierFunctions) ->
+            ComposeProperties.DFunctionGroup(modifierFunctions, MODIFIER_TYPE)
+        }
 
         // If there are any composables or modifiers, attach them to the DPackage.
         return if (composables.isNotEmpty() || modifiers.isNotEmpty()) {

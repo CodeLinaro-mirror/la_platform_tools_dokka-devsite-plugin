@@ -214,9 +214,15 @@ fun DocTag.copy(children: List<DocTag>, params: Map<String, String> = this.param
             is Ul -> ::Ul
             is Var -> ::Var
             // These types have additional constructor parameters
-            is Text -> { children, params -> Text(body, children, params) }
-            is DocumentationLink -> { children, params -> DocumentationLink(dri, children, params) }
-            is CustomDocTag -> { children, params -> CustomDocTag(children, params, name) }
+            is Text -> { children, params ->
+                Text(body, children, params)
+            }
+            is DocumentationLink -> { children, params ->
+                DocumentationLink(dri, children, params)
+            }
+            is CustomDocTag -> { children, params ->
+                CustomDocTag(children, params, name)
+            }
             // These types don't have constructors
             Br,
             HorizontalRule -> return this

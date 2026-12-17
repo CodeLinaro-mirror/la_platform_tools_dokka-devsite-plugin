@@ -26,8 +26,8 @@ class InternalApiAnnotationsHideElementsTest : BaseTransformerTest() {
     override val defaultConfiguration =
         createDokkaConfiguration(
             createPluginsConfiguration(
-                defaultDevsiteConfiguration.copy(internalApiAnnotationsHideElements = true)
-            )
+                defaultDevsiteConfiguration.copy(internalApiAnnotationsHideElements = true),
+            ),
         )
 
     @Test
@@ -57,7 +57,7 @@ class InternalApiAnnotationsHideElementsTest : BaseTransformerTest() {
             @InternalExampleApi
             class HiddenApi
             class PublicApi
-            """
+            """,
         ) { dModule ->
             assertThat(dModule.packages[0].classlikes.singleOrNull { it.name == "HiddenApi" })
                 .isNull()
@@ -74,7 +74,7 @@ class InternalApiAnnotationsHideElementsTest : BaseTransformerTest() {
             @InternalApi
             class HiddenApi
             class PublicApi
-            """
+            """,
         ) { dModule ->
             assertThat(dModule.packages[0].classlikes.singleOrNull { it.name == "HiddenApi" })
                 .isNull()
@@ -90,7 +90,7 @@ class InternalApiAnnotationsHideElementsTest : BaseTransformerTest() {
             annotation class PublicApi
             @PublicApi
             class Foo
-            """
+            """,
         ) { dModule ->
             assertThat(dModule.packages[0].classlikes.singleOrNull { it.name == "Foo" }).isNotNull()
         }
@@ -105,7 +105,7 @@ class InternalApiAnnotationsHideElementsTest : BaseTransformerTest() {
             annotation class NotInternalExampleApi
             @NotInternalExampleApi
             class Foo
-            """
+            """,
         ) { dModule ->
             assertThat(dModule.packages[0].classlikes.singleOrNull { it.name == "Foo" }).isNotNull()
         }

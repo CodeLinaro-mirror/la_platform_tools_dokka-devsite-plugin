@@ -138,7 +138,7 @@ class PreMergePrivateAnnotationRecorder(private val tracer: Tracer) :
                 val sourceSet = classlike.getExpectOrCommonSourceSet()
                 if (
                     classlike.visibility[sourceSet]?.isDocumented(
-                        sourceSet.documentedVisibilities
+                        sourceSet.documentedVisibilities,
                     ) == false
                 ) {
                     addToHiddenSet(classlike)
@@ -154,7 +154,7 @@ class PreMergePrivateAnnotationRecorder(private val tracer: Tracer) :
  * [DokkaConfiguration.Visibility]s.
  */
 private fun Visibility.isDocumented(
-    documentedVisibilities: Set<DokkaConfiguration.Visibility>
+    documentedVisibilities: Set<DokkaConfiguration.Visibility>,
 ): Boolean =
     // Java package visibility has an empty string name as a [Visibility] but not as a
     // [DokkaConfiguration.Visibility]. All other visibilities match between the definitions.

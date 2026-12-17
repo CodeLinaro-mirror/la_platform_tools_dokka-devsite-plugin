@@ -47,8 +47,8 @@ abstract class IntegrationTestBase :
         TestLogger(
             DokkaConsoleLogger(LoggingLevel.WARN) {
                 // Skip printing the message to stdout, each test will check its own logs
-            }
-        )
+            },
+        ),
     ) {
     @Before
     fun setUp() {
@@ -126,7 +126,7 @@ abstract class IntegrationTestBase :
                                     unlinkedExternalPackages = emptyList(),
                                 )
                                 .toCompactJsonString(),
-                    )
+                    ),
                 )
         }
     }
@@ -173,7 +173,7 @@ abstract class IntegrationTestBase :
                         addAll(
                             jacksonObjectMapper()
                                 .readValue<List<DokkaSourceSetImpl>>(sourceSets)
-                                .map { lazyOf(it) }
+                                .map { lazyOf(it) },
                         )
                     }
                 },

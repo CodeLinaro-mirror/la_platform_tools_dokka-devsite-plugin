@@ -95,13 +95,13 @@ internal class FunctionGroupConverter(
             }
 
         return DefaultFunctionGroupPage(
-            FunctionGroupPage.Params(header = header, summary = summaryList, detail = details)
+            FunctionGroupPage.Params(header = header, summary = summaryList, detail = details),
         )
     }
 
     /** Creates a [FunctionGroupPage] from the [functionGroup] and wraps it in a [DevsitePage]. */
     suspend fun devsitePage(
-        functionGroup: ComposeProperties.DFunctionGroup
+        functionGroup: ComposeProperties.DFunctionGroup,
     ): DevsitePage<FunctionGroupPage> {
         return DefaultDevsitePage(
             DevsitePage.Params(
@@ -126,9 +126,9 @@ internal class FunctionGroupConverter(
                                     it.dri.callable?.anchor() ?: it.name
                                 },
                             language = holder.displayLanguage,
-                        )
+                        ),
                     ),
-            )
+            ),
         )
     }
 }

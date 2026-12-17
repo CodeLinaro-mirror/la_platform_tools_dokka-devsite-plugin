@@ -26,30 +26,29 @@ import kotlinx.html.FlowContent
 internal data class DefaultClasslikeSignature(override val data: ClasslikeSignature.Params) :
     ClasslikeSignature {
 
-    override fun render(into: FlowContent) =
-        into.run {
-            data.annotationComponents.render(into, ShouldBreak.YES, separator = "")
+    override fun render(into: FlowContent) = into.run {
+        data.annotationComponents.render(into, ShouldBreak.YES, separator = "")
 
-            (data.modifiers + data.type).render(into, nbsp = false, terminator = { +" " })
-            data.name.render(into)
+        (data.modifiers + data.type).render(into, nbsp = false, terminator = { +" " })
+        data.name.render(into)
 
-            data.typeParameters.render(into, ShouldBreak.NO, brackets = "<>")
+        data.typeParameters.render(into, ShouldBreak.NO, brackets = "<>")
 
-            data.typeAliasEquals?.let {
-                +" = "
-                it.render(into)
+        data.typeAliasEquals?.let {
+            +" = "
+            it.render(into)
+        }
+
+        when (data.displayLanguage) {
+            Language.JAVA -> {
+                data.extends.render(into, header = { +" extends " })
+                data.implements.render(into, header = { +" $interfaceInheritsPhrase " })
             }
-
-            when (data.displayLanguage) {
-                Language.JAVA -> {
-                    data.extends.render(into, header = { +" extends " })
-                    data.implements.render(into, header = { +" $interfaceInheritsPhrase " })
-                }
-                Language.KOTLIN -> {
-                    (data.extends + data.implements).render(into, header = { +" : " })
-                }
+            Language.KOTLIN -> {
+                (data.extends + data.implements).render(into, header = { +" : " })
             }
         }
+    }
 
     override fun toString() =
         (data.modifiers + data.type + data.name).joinToString(separator = " ") +

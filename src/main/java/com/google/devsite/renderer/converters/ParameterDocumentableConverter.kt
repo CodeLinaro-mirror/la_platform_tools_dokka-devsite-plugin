@@ -123,7 +123,7 @@ internal class ParameterDocumentableConverter(
                                         containingType = parent::class.java,
                                         isFromJava = isFromJava,
                                         isSummary = false,
-                                    )
+                                    ),
                                 ),
                         annotationComponents =
                             annotationConverter.annotationComponents(
@@ -132,7 +132,7 @@ internal class ParameterDocumentableConverter(
                                 nullability =
                                     Nullability.DONT_CARE, // Propagate Nullability, don't retain
                             ),
-                    )
+                    ),
                 )
             }
             Language.KOTLIN -> {
@@ -158,7 +158,7 @@ internal class ParameterDocumentableConverter(
                                     containingType = parent::class.java,
                                     isFromJava = isFromJava,
                                     isSummary = false,
-                                )
+                                ),
                             ),
                     annotations = param.annotations(parent.getExpectOrCommonSourceSet()),
                 )
@@ -205,7 +205,7 @@ internal class ParameterDocumentableConverter(
                         annotations = annotations.filter { !it.belongsOnReturnType() },
                         nullability = Nullability.DONT_CARE, // as-Kotlin doesn't nullable-annotate
                     ),
-            )
+            ),
         )
     }
 
@@ -235,7 +235,7 @@ internal class ParameterDocumentableConverter(
                     },
                 pathProvider = pathProvider,
                 displayLanguage = displayLanguage,
-            )
+            ),
         )
 
     /** Turns a lambda (a: String) -> Int 's parameter (a Projection), to a ParameterComponent */
@@ -285,7 +285,7 @@ internal class ParameterDocumentableConverter(
                         type = DParameter::class.java,
                         containingType = DParameter::class.java,
                         isFromJava = isFromJava,
-                    )
+                    ),
                 )
 
         return DefaultParameterComponent(
@@ -302,7 +302,7 @@ internal class ParameterDocumentableConverter(
                             projection.annotations(sourceSet).filter { !it.belongsOnReturnType() },
                         nullability = projection.getNullability(displayLanguage, isFromJava),
                     ),
-            )
+            ),
         )
     }
 
@@ -417,7 +417,7 @@ internal class ParameterDocumentableConverter(
                         displayLanguage = Language.JAVA,
                         generics = generics,
                         annotationComponents = annotationComponents,
-                    )
+                    ),
                 )
             Language.KOTLIN ->
                 when {
@@ -442,15 +442,15 @@ internal class ParameterDocumentableConverter(
                                             url =
                                                 pathProvider
                                                     .forReference(
-                                                        mappedCollections.getValue(proj.dri)
+                                                        mappedCollections.getValue(proj.dri),
                                                     )
                                                     .url,
-                                        )
+                                        ),
                                     ),
                                 annotationComponents = annotationComponents,
                                 nullability = nullability,
                                 generics = generics,
-                            )
+                            ),
                         )
                     else ->
                         DefaultTypeProjectionComponent(
@@ -460,7 +460,7 @@ internal class ParameterDocumentableConverter(
                                 displayLanguage = Language.KOTLIN,
                                 generics = generics,
                                 annotationComponents = annotationComponents,
-                            )
+                            ),
                         )
                 }
         }
@@ -484,15 +484,14 @@ internal class ParameterDocumentableConverter(
 
         // Always ignore return type and receiver since they're handled elsewhere, not as params.
         val lambdaProjections = proj.asTypeConstructor().projections - returnType - proj.receiver()
-        val lambdaParams =
-            lambdaProjections.map {
-                componentForLambdaParameter(
-                    projection = it!!,
-                    isFromJava = false,
-                    sourceSet = sourceSet,
-                    context = context,
-                )
-            }
+        val lambdaParams = lambdaProjections.map {
+            componentForLambdaParameter(
+                projection = it!!,
+                isFromJava = false,
+                sourceSet = sourceSet,
+                context = context,
+            )
+        }
 
         return DefaultLambdaTypeProjectionComponent(
             LambdaTypeProjectionComponent.Params(
@@ -529,7 +528,7 @@ internal class ParameterDocumentableConverter(
                                 proj.getNullability(displayLanguage, false, annotations) or
                                     nullability,
                     ),
-            )
+            ),
         )
     }
 
@@ -640,7 +639,7 @@ internal class ParameterDocumentableConverter(
                                 Language.KOTLIN -> "*"
                             },
                         url = "",
-                    )
+                    ),
                 )
             Void ->
                 when (displayLanguage) {
@@ -664,7 +663,7 @@ internal class ParameterDocumentableConverter(
             is Invariance<*> ->
                 throw RuntimeException(
                     "Error in type projection: ${(this::class).simpleName} bound" +
-                        "is not supported here: $this"
+                        "is not supported here: $this",
                 )
         }
 
@@ -760,16 +759,15 @@ internal class ParameterDocumentableConverter(
                     val typeConstructor = this as TypeConstructor
                     val isStdlib = dri.packageName == "kotlin"
                     val className = dri.classNames.orEmpty()
-                    val innerProjections =
-                        projections.map {
-                            // Generics can't be true primitives in Java. Don't propagate return
-                            // type.
-                            it.rewriteKotlinPrimitivesForJava(
-                                isReturnType = false,
-                                mustBoxPrimitive = true,
-                                useQualifiedTypes = useQualifiedTypes,
-                            )
-                        }
+                    val innerProjections = projections.map {
+                        // Generics can't be true primitives in Java. Don't propagate return
+                        // type.
+                        it.rewriteKotlinPrimitivesForJava(
+                            isReturnType = false,
+                            mustBoxPrimitive = true,
+                            useQualifiedTypes = useQualifiedTypes,
+                        )
+                    }
 
                     if (isReturnType && (isStdlib && className == "Unit")) {
                         Void
@@ -786,7 +784,7 @@ internal class ParameterDocumentableConverter(
                         // kotlin.IntArray -> int[]
                     } else if (isStdlib && className in kotlinPrimitiveArrays) {
                         PrimitiveJavaType(
-                            className.removeSuffix("Array").lowercase(Locale.getDefault()) + "[]"
+                            className.removeSuffix("Array").lowercase(Locale.getDefault()) + "[]",
                         )
                     } else if (isStdlib && className == "Array") {
                         val name = innerProjections.single().nameForJavaArray(useQualifiedTypes)
@@ -817,7 +815,7 @@ internal class ParameterDocumentableConverter(
                             isReturnType = false,
                             mustBoxPrimitive = true,
                             useQualifiedTypes = useQualifiedTypes,
-                        ) as Bound
+                        ) as Bound,
                     )
                 is DefinitelyNonNullable ->
                     this.copy(
@@ -826,7 +824,7 @@ internal class ParameterDocumentableConverter(
                                 isReturnType = false,
                                 mustBoxPrimitive = true,
                                 useQualifiedTypes = useQualifiedTypes,
-                            ) as Bound
+                            ) as Bound,
                     )
                 // Typealiases don't cancel the argument propagation because they're cosmetic-only
                 is TypeAliased ->
@@ -836,7 +834,7 @@ internal class ParameterDocumentableConverter(
                                 isReturnType = isReturnType,
                                 mustBoxPrimitive = mustBoxPrimitive,
                                 useQualifiedTypes = useQualifiedTypes,
-                            ) as Bound
+                            ) as Bound,
                     )
                 // <T> is T in both Java and Kotlin
                 is TypeParameter -> this

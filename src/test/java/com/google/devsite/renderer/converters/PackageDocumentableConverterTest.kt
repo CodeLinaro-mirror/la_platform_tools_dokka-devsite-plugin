@@ -42,7 +42,7 @@ internal class PackageDocumentableConverterTest(displayLanguage: Language) :
                     |
                     |class A
                     """
-                        .trimMargin()
+                        .trimMargin(),
                 )
                 .render()
                 .packagePage()
@@ -60,7 +60,7 @@ internal class PackageDocumentableConverterTest(displayLanguage: Language) :
                     |
                     |class A
                     """
-                        .trimMargin()
+                        .trimMargin(),
                 )
                 .render()
                 .packagePage()
@@ -471,7 +471,7 @@ internal class PackageDocumentableConverterTest(displayLanguage: Language) :
                         /** TestComposableB documentation */
                         @Composable fun TestComposableB() = Unit
                         """
-                            .trimIndent()
+                            .trimIndent(),
                     )
                     .packagePage("com.example")
                     .data
@@ -512,7 +512,7 @@ internal class PackageDocumentableConverterTest(displayLanguage: Language) :
                         /** TestModifierB documentation */
                         fun Modifier.TestModifierB() = Unit
                         """
-                            .trimIndent()
+                            .trimIndent(),
                     )
                     .packagePage("com.example")
                     .data
@@ -557,7 +557,7 @@ internal class PackageDocumentableConverterTest(displayLanguage: Language) :
                         /** Third function documentation */
                         @Composable fun Int.TestComposable() = Unit
                         """
-                            .trimIndent()
+                            .trimIndent(),
                     )
                     .packagePage("com.example")
                     .data
@@ -590,7 +590,7 @@ internal class PackageDocumentableConverterTest(displayLanguage: Language) :
                         fun regularTopLevelFunction() = Unit
                         fun Int.regularExtensionFunction() = Unit
                         """
-                            .trimIndent()
+                            .trimIndent(),
                     )
                     .packagePage("com.example")
                     .data

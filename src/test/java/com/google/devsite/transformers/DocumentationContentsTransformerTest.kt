@@ -43,7 +43,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
             package com.example;
             /** Click <a href="{@docRoot}guide">here</a>. */
             public class Foo {}
-            """
+            """,
         ) { dModule ->
             val fooClass = dModule.packages[0].classlikes.single()
             fooClass.assertDocumentationContents(
@@ -56,7 +56,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                       │  └─ Text(body="here", params={})
                       └─ Text(body=".", params={})
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -69,7 +69,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
             package com.example
             /** Click <a href="{@docRoot}guide">here</a>. */
             class Foo
-            """
+            """,
         ) { dModule ->
             val fooClass = dModule.packages[0].classlikes.single()
             fooClass.assertDocumentationContents(
@@ -83,7 +83,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                       ├─ Text(body="</a>", params={content-type=html})
                       └─ Text(body=".", params={})
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -101,7 +101,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
             """,
             expectedWarnings =
                 listOf(
-                    "/src/com/sample/Foo.kt:5 'docRoot' can only be used within HTML links (<a>) in DClass Foo"
+                    "/src/com/sample/Foo.kt:5 'docRoot' can only be used within HTML links (<a>) in DClass Foo",
                 ),
         ) { dModule ->
             val fooClass = dModule.packages[0].classlikes.single()
@@ -115,7 +115,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                          ├─ CustomDocTag(name=docRoot, params={})
                          └─ Text(body="guide", params={})
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -141,7 +141,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
               * <!--another comment--> Inline<!--with text-->!
              */
             public class Foo {}
-            """
+            """,
         ) { dModule ->
             val fooClass = dModule.packages[0].classlikes.single()
             fooClass.assertDocumentationContents(
@@ -153,7 +153,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                    └─ P(params={})
                       └─ Text(body="Some normal text Inline!", params={})
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -179,7 +179,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
               * <!--another comment--> Inline<!--with text-->!
              */
             class Foo
-            """
+            """,
         ) { dModule ->
             val fooClass = dModule.packages[0].classlikes.single()
             fooClass.assertDocumentationContents(
@@ -192,7 +192,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                    │  └─ Text(body="Some normal text", params={})
                    └─ Text(body=" Inline!", params={content-type=html})
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -210,7 +210,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
              */
             public class Foo {}
             """
-                .trimIndent()
+                .trimIndent(),
         ) { dModule ->
             val fooClass = dModule.packages[0].classlikes.single()
             fooClass.assertDocumentationContents(
@@ -225,7 +225,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                 ", params={})
                       └─ Pre(params={lang=java})
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -243,7 +243,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
              */
             class Foo
             """
-                .trimIndent()
+                .trimIndent(),
         ) { dModule ->
             val fooClass = dModule.packages[0].classlikes.single()
             fooClass.assertDocumentationContents(
@@ -255,7 +255,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                       ├─ Br(params={})
                       └─ Text(body="<tag>xml contents</tag>", params={})
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -279,7 +279,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
              */
             public class Foo {}
             """
-                .trimIndent()
+                .trimIndent(),
         ) { dModule ->
             val fooClass = dModule.packages[0].classlikes.single()
             fooClass.assertDocumentationContents(
@@ -297,7 +297,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                             └─ Td(params={})
                                └─ Text(body="data", params={})
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -313,7 +313,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
              */
             public class Foo<T> {}
             """
-                .trimIndent()
+                .trimIndent(),
         ) { dModule ->
             val fooClass = dModule.packages[0].classlikes.single()
             fooClass.assertDocumentationContents(
@@ -321,7 +321,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                 DocumentationNode
                 └─ Throws(name=java.lang.IllegalStateException, exceptionAddress=java.lang/IllegalStateException///PointingToDeclaration/)
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -359,7 +359,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                          ├─ CustomDocTag(name=doc, params={})
                          └─ Text(body=" tags.", params={})
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -394,7 +394,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                       └─ CustomDocTag(name=sample, params={})
                          └─ Text(body=" path/to/sample.java name", params={})
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -443,7 +443,7 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                         is See -> append("See(name=${item.name}, address=${item.address})")
                         is Throws ->
                             append(
-                                "Throws(name=${item.name}, exceptionAddress=${item.exceptionAddress})"
+                                "Throws(name=${item.name}, exceptionAddress=${item.exceptionAddress})",
                             )
                         is TagWrapper -> append(item.javaClass.simpleName)
                         is Text -> append("Text(body=\"${item.body}\", params=${item.params})")

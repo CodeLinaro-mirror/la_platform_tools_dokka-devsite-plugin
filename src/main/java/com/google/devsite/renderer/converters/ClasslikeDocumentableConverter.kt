@@ -89,7 +89,6 @@ import org.jetbrains.dokka.model.DTypeParameter
 import org.jetbrains.dokka.model.Documentable
 import org.jetbrains.dokka.model.ExtraModifiers
 import org.jetbrains.dokka.model.GenericTypeConstructor
-import org.jetbrains.dokka.model.InheritedMember
 import org.jetbrains.dokka.model.KotlinModifier
 import org.jetbrains.dokka.model.WithConstructors
 import org.jetbrains.dokka.model.WithSources
@@ -282,7 +281,7 @@ internal abstract class ClasslikeDocumentableConverter(
                 // together in a logical way
                 .sortedWith(
                     compareBy<DFunction> { nameForSyntheticClass(it) }
-                        .then(functionSignatureComparator)
+                        .then(functionSignatureComparator),
                 )
                 // Convert DRIs to this class so link from summary to detail will stay on class page
                 .map { it.withDRIOfClass(classlike) }
@@ -301,7 +300,7 @@ internal abstract class ClasslikeDocumentableConverter(
                 // together in a logical way
                 .sortedWith(
                     compareBy<DProperty> { nameForSyntheticClass(it) }
-                        .then(simpleDocumentableComparator)
+                        .then(simpleDocumentableComparator),
                 )
                 // Convert DRIs to this class so link from summary to detail will stay on class page
                 .map { it.withDRIOfClass(classlike) }
@@ -434,8 +433,9 @@ internal abstract class ClasslikeDocumentableConverter(
                                 ),
                             inheritedFunctions = inheritedFunctions ?: emptyInheritedSymbolsList(),
                             inheritedConstants = inheritedConstants ?: emptyInheritedSymbolsList(),
-                            inheritedProperties = inheritedProperties ?: emptyInheritedSymbolsList(),
-                        )
+                            inheritedProperties =
+                                inheritedProperties ?: emptyInheritedSymbolsList(),
+                        ),
                     ),
                 metadataComponent = metadataComponent.await(),
                 includedHeadTagPath = pathProvider.includedHeadTagsPath,
@@ -446,20 +446,19 @@ internal abstract class ClasslikeDocumentableConverter(
                             path = classlike.dri.packageName.orEmpty(),
                             // Aggregate all functions and properties. The anchor is used to enable
                             // devsite search to link directly to the item.
-                            properties =
-                                buildList {
-                                        addAll(declaredFunctions)
-                                        addAll(declaredProperties)
-                                        addAll(companionFunctions)
-                                        addAll(companionProperties)
-                                        addAll(extensionFunctions)
-                                        addAll(extensionProperties)
-                                    }
+                            properties = buildList {
+                                    addAll(declaredFunctions)
+                                    addAll(declaredProperties)
+                                    addAll(companionFunctions)
+                                    addAll(companionProperties)
+                                    addAll(extensionFunctions)
+                                    addAll(extensionProperties)
+                                }
                                     .mapNotNull { it.dri.callable?.anchor() ?: it.name },
                             language = displayLanguage,
-                        )
+                        ),
                     ),
-            )
+            ),
         )
     }
 
@@ -481,7 +480,7 @@ internal abstract class ClasslikeDocumentableConverter(
                 hierarchy = hierarchy.await(),
                 relatedSymbols = relatedSymbols.await(),
                 descriptionDocs = javadocConverter.metadata(classlike),
-            )
+            ),
         )
     }
 
@@ -489,32 +488,31 @@ internal abstract class ClasslikeDocumentableConverter(
         nestedClasslikes: List<DClasslike>,
         classGraph: ClassGraph,
     ): ClasslikeSummaryList {
-        val components =
-            nestedClasslikes.map { nestedClasslike ->
-                errorContextInjector(nestedClasslike) {
-                    DefaultTableRowSummaryItem(
-                        TableRowSummaryItem.Params(
-                            title = null,
-                            description =
-                                DefaultClasslikeSummary(
-                                    ClasslikeSummary.Params(
-                                        signature = computeSignature(nestedClasslike, classGraph),
-                                        description =
-                                            javadocConverter.summaryDescription(nestedClasslike),
-                                    )
-                                )
-                                    as ClasslikeSummary,
-                        )
-                    )
-                }
+        val components = nestedClasslikes.map { nestedClasslike ->
+            errorContextInjector(nestedClasslike) {
+                DefaultTableRowSummaryItem(
+                    TableRowSummaryItem.Params(
+                        title = null,
+                        description =
+                            DefaultClasslikeSummary(
+                                ClasslikeSummary.Params(
+                                    signature = computeSignature(nestedClasslike, classGraph),
+                                    description =
+                                        javadocConverter.summaryDescription(nestedClasslike),
+                                ),
+                            )
+                                as ClasslikeSummary,
+                    ),
+                )
             }
+        }
 
         return DefaultSummaryList(
             SummaryList.Params(
                 header =
                     DefaultTableTitle(TableTitle.Params(title = nestedTypesTitle(), big = true)),
                 items = components,
-            )
+            ),
         )
     }
 
@@ -522,27 +520,26 @@ internal abstract class ClasslikeDocumentableConverter(
         name: String? = null,
         functions: List<DFunction>,
     ): FunctionSummaryList {
-        val components =
-            functions.mapNotNull {
-                val modifierHints =
-                    ModifierHints(
-                        displayLanguage = displayLanguage,
-                        type = DFunction::class.java,
-                        containingType = classlike::class.java,
-                        isFromJava = classlike.isFromJava(),
-                        isSummary = true,
-                        injectStatic = it.isJavaStaticMethod(),
-                        inCompanion = classlike.isCompanion(),
-                    )
-                errorContextInjector(it) { functionToSummaryConverter(it, modifierHints) }
-            }
+        val components = functions.mapNotNull {
+            val modifierHints =
+                ModifierHints(
+                    displayLanguage = displayLanguage,
+                    type = DFunction::class.java,
+                    containingType = classlike::class.java,
+                    isFromJava = classlike.isFromJava(),
+                    isSummary = true,
+                    injectStatic = it.isJavaStaticMethod(),
+                    inCompanion = classlike.isCompanion(),
+                )
+            errorContextInjector(it) { functionToSummaryConverter(it, modifierHints) }
+        }
 
         return DefaultSummaryList(
             SummaryList.Params(
                 header =
                     name?.let { DefaultTableTitle(TableTitle.Params(title = name, big = true)) },
                 items = components,
-            )
+            ),
         )
     }
 
@@ -550,21 +547,20 @@ internal abstract class ClasslikeDocumentableConverter(
         name: String,
         constructors: List<DFunction>,
     ): ConstructorSummaryList {
-        val components =
-            constructors.mapNotNull {
-                errorContextInjector(it) { constructorToSummaryConverter(it) }
-            }
+        val components = constructors.mapNotNull {
+            errorContextInjector(it) { constructorToSummaryConverter(it) }
+        }
 
         return DefaultSummaryList(
             SummaryList.Params(
                 header = DefaultTableTitle(TableTitle.Params(title = name, big = true)),
                 items = components,
-            )
+            ),
         )
     }
 
     private fun functionsToDetail(
-        functions: List<DFunction>
+        functions: List<DFunction>,
     ): List<SymbolDetail<FunctionSignature>> {
         return functions.mapNotNull {
             val modifierHints =
@@ -582,7 +578,7 @@ internal abstract class ClasslikeDocumentableConverter(
     }
 
     private fun constructorsToDetail(
-        functions: List<DFunction>
+        functions: List<DFunction>,
     ): List<SymbolDetail<FunctionSignature>> {
         val modifierHints =
             ModifierHints(
@@ -607,7 +603,7 @@ internal abstract class ClasslikeDocumentableConverter(
             SummaryList.Params(
                 header = DefaultTableTitle(TableTitle.Params(title = title, big = true)),
                 items = components,
-            )
+            ),
         )
     }
 
@@ -615,19 +611,18 @@ internal abstract class ClasslikeDocumentableConverter(
         name: String? = null,
         properties: List<DProperty>,
     ): PropertySummaryList {
-        val components =
-            properties.mapNotNull {
-                val modifierHints =
-                    ModifierHints(
-                        displayLanguage = displayLanguage,
-                        type = DProperty::class.java,
-                        containingType = classlike::class.java,
-                        isFromJava = classlike.isFromJava(),
-                        isSummary = true,
-                        injectStatic = it.isStaticAnnotated(),
-                    )
-                errorContextInjector(it) { propertyToSummaryConverter(it, modifierHints) }
-            }
+        val components = properties.mapNotNull {
+            val modifierHints =
+                ModifierHints(
+                    displayLanguage = displayLanguage,
+                    type = DProperty::class.java,
+                    containingType = classlike::class.java,
+                    isFromJava = classlike.isFromJava(),
+                    isSummary = true,
+                    injectStatic = it.isStaticAnnotated(),
+                )
+            errorContextInjector(it) { propertyToSummaryConverter(it, modifierHints) }
+        }
 
         val title = name?.let { DefaultTableTitle(TableTitle.Params(title = it, big = true)) }
 
@@ -635,7 +630,7 @@ internal abstract class ClasslikeDocumentableConverter(
     }
 
     private fun propertiesToDetail(
-        properties: List<DProperty>
+        properties: List<DProperty>,
     ): List<SymbolDetail<PropertySignature>> {
         return properties.mapNotNull {
             val modifierHints =
@@ -744,7 +739,7 @@ internal abstract class ClasslikeDocumentableConverter(
         DProperty(
             dri =
                 classlike.dri.copy(
-                    callable = Callable(name = "INSTANCE", params = emptyList(), isProperty = true)
+                    callable = Callable(name = "INSTANCE", params = emptyList(), isProperty = true),
                 ),
             name = "INSTANCE",
             documentation = emptyMap(),
@@ -777,11 +772,11 @@ internal abstract class ClasslikeDocumentableConverter(
                                                         classNames = "JvmField",
                                                     ),
                                                 params = emptyMap(),
-                                            )
-                                        )
-                                )
+                                            ),
+                                        ),
+                                ),
                             )
-                        }
+                        },
                 ),
         )
     }
@@ -878,10 +873,11 @@ internal abstract class ClasslikeDocumentableConverter(
                         annotationConverter.annotationComponents(
                             documentable = classlike,
                             annotations = sourceSetDependentInput.annotations,
-                            nullability = Nullability.DONT_CARE, // Classlike definitions aren't null
+                            nullability =
+                                Nullability.DONT_CARE, // Classlike definitions aren't null
                         ),
                     typeAliasEquals = sourceSetDependentInput.typeAliasEquals,
-                )
+                ),
             )
         }
     }
@@ -910,7 +906,7 @@ internal abstract class ClasslikeDocumentableConverter(
                     injectStatic = classlike is DObject && displayLanguage == Language.JAVA,
                     isFromJava = classlike.isFromJava(),
                     isSummary = false,
-                )
+                ),
             ),
             classlike.annotations(sourceSet),
             typeAliasEquals?.let {
@@ -960,7 +956,7 @@ internal abstract class ClasslikeDocumentableConverter(
                         ),
                     nullability = Nullability.DONT_CARE,
                     displayLanguage = displayLanguage,
-                )
+                ),
             )
         val thisLink =
             DefaultTypeProjectionComponent(
@@ -968,7 +964,7 @@ internal abstract class ClasslikeDocumentableConverter(
                     type = pathProvider.linkForReference(classlike.dri, classlike.dri.fullName),
                     nullability = Nullability.DONT_CARE,
                     displayLanguage = displayLanguage,
-                )
+                ),
             )
 
         val supertypesList =
@@ -990,7 +986,7 @@ internal abstract class ClasslikeDocumentableConverter(
 
     /** Creates a list of InheritedSymbols from a list of DFunctions */
     private fun computeInheritedSymbols(
-        symbolList: List<Documentable>
+        symbolList: List<Documentable>,
     ): Triple<
         InheritedSymbolsList<FunctionSignature>?,
         InheritedSymbolsList<PropertySignature>?,
@@ -1055,17 +1051,18 @@ internal abstract class ClasslikeDocumentableConverter(
         // val category = groupBy { it.driInheritedFrom() ?: it.dri.parent }
         // TODO: this is sorting classes--what if you have the same-named class in two sourceSets?
         // Addressing this will likely require fixing b/247079868
-        val category =
-            groupBy { it.dri.parent }
-                .toSortedMap(compareBy { it.classNames + " " + it.fullName })
-                .entries
-                .associate { (k, v) -> createInheritedSymbolsList(k, v) }
+        val category = groupBy {
+            it.dri.parent
+        }
+            .toSortedMap(compareBy { it.classNames + " " + it.fullName })
+            .entries
+            .associate { (k, v) -> createInheritedSymbolsList(k, v) }
 
         return DefaultInheritedSymbols(
             InheritedSymbolsList.Params(
                 header = DefaultTableTitle(TableTitle.Params(title, big = true)),
                 inheritedSymbolSummaries = category,
-            )
+            ),
         )
     }
 
@@ -1094,7 +1091,7 @@ internal abstract class ClasslikeDocumentableConverter(
                 directSummary = javadocConverter.docsToSummaryDefault(directSubclasses),
                 indirectSubclasses = linksForClasslikes(indirectSubclasses),
                 indirectSummary = javadocConverter.docsToSummaryDefault(indirectSubclasses),
-            )
+            ),
         )
     }
 
@@ -1133,13 +1130,13 @@ internal abstract class ClasslikeDocumentableConverter(
         }
 
         return filter { symbol ->
-                // Remove all symbols inherited from visible supertypes
-                !symbol.isInherited(supertypes) &&
-                    !symbol.dri.isFromBaseClass() &&
-                    // If hidden parent symbols shouldn't be included, remove any symbols defined in
-                    // classes marked as hidden
-                    (docsHolder.includeHiddenParentSymbols || !hasBeenHidden(symbol.dri.ofClass()))
-            }
+            // Remove all symbols inherited from visible supertypes
+            !symbol.isInherited(supertypes) &&
+                !symbol.dri.isFromBaseClass() &&
+                // If hidden parent symbols shouldn't be included, remove any symbols defined in
+                // classes marked as hidden
+                (docsHolder.includeHiddenParentSymbols || !hasBeenHidden(symbol.dri.ofClass()))
+        }
             .map { symbol -> symbol.withDRIOfClass(forClass) }
     }
 
@@ -1250,37 +1247,36 @@ internal abstract class ClasslikeDocumentableConverter(
         isFromJava: Boolean,
         sourceSet: DokkaSourceSet,
         nameOverride: Boolean = false,
-    ): List<TypeProjectionComponent> =
-        superClasses.map { parentClass ->
-            // supertypesList.find { it.dri == parentClass.dri } evaluates to null when the
-            // ClassGraph
-            // and Dokka's raw AST supertypes diverge. This occurs because:
-            // 1. Implicit supertypes (like `kotlin.Any` or `java.lang.Object`) appear in the
-            // ClassGraph
-            //    but typically not in the raw source AST.
-            // 2. Java-to-Kotlin translation drifts in the compiler frontend (e.g. ClassGraph
-            // exposes
-            //    `kotlin.collections.List` while the raw AST keeps `java.util.List`).
-            // 3. KMP `expect`/`actual` supertypes can vary across source sets.
-            // 4. Unpopulated source sets or missing `WithSupertypes` implementations yield an empty
-            // list.
-            val proj =
-                supertypesList.find { it.dri == parentClass.dri }
-                    ?: GenericTypeConstructor(parentClass.dri, emptyList(), null)
-            errorContextInjector(classlike) {
-                paramConverter.componentForProjection(
-                    projection = proj,
-                    isJavaSource = isFromJava,
-                    sourceSet = sourceSet,
-                    context = classlike,
-                    propagatedNullability = Nullability.DONT_CARE,
-                    nameOverride =
-                        if (nameOverride) {
-                            parentClass.dri.fullName
-                        } else null,
-                )
-            }
+    ): List<TypeProjectionComponent> = superClasses.map { parentClass ->
+        // supertypesList.find { it.dri == parentClass.dri } evaluates to null when the
+        // ClassGraph
+        // and Dokka's raw AST supertypes diverge. This occurs because:
+        // 1. Implicit supertypes (like `kotlin.Any` or `java.lang.Object`) appear in the
+        // ClassGraph
+        //    but typically not in the raw source AST.
+        // 2. Java-to-Kotlin translation drifts in the compiler frontend (e.g. ClassGraph
+        // exposes
+        //    `kotlin.collections.List` while the raw AST keeps `java.util.List`).
+        // 3. KMP `expect`/`actual` supertypes can vary across source sets.
+        // 4. Unpopulated source sets or missing `WithSupertypes` implementations yield an empty
+        // list.
+        val proj =
+            supertypesList.find { it.dri == parentClass.dri }
+                ?: GenericTypeConstructor(parentClass.dri, emptyList(), null)
+        errorContextInjector(classlike) {
+            paramConverter.componentForProjection(
+                projection = proj,
+                isJavaSource = isFromJava,
+                sourceSet = sourceSet,
+                context = classlike,
+                propagatedNullability = Nullability.DONT_CARE,
+                nameOverride =
+                    if (nameOverride) {
+                        parentClass.dri.fullName
+                    } else null,
+            )
         }
+    }
 }
 
 /**

@@ -112,7 +112,7 @@ internal class ClasslikeDocumentableConverterTest(private val displayLanguage: L
 
         assertThat(
                 classlike.allSummarySections.filter { it.hasContent() } +
-                    classlike.inheritedSummarySections.filter { it.hasContent() }
+                    classlike.inheritedSummarySections.filter { it.hasContent() },
             )
             .isEmpty()
         assertThat(classlike.allDetailsSections.filter { it.symbols.isNotEmpty() }).isEmpty()
@@ -1168,7 +1168,7 @@ internal class ClasslikeDocumentableConverterTest(private val displayLanguage: L
                     listOf("input", "input2"),
                     listOf("input", "zinput2"),
                     listOf(),
-                )
+                ),
             )
     }
 
@@ -1494,7 +1494,7 @@ internal class ClasslikeDocumentableConverterTest(private val displayLanguage: L
                         "Public methods",
                         "Protected methods",
                         "Extension functions",
-                    )
+                    ),
                 )
                 .inOrder()
         }
@@ -1518,7 +1518,7 @@ internal class ClasslikeDocumentableConverterTest(private val displayLanguage: L
                         "Protected properties",
                         "Extension functions",
                         "Extension properties",
-                    )
+                    ),
                 )
                 .inOrder()
         }
@@ -2417,33 +2417,33 @@ internal class ClasslikeDocumentableConverterTest(private val displayLanguage: L
             // Perform asserts based on name mangling
             assertThat(publicHoistedFuns.names())
                 .containsExactlyElementsIn(
-                    names.filter { "ublic" in it && "Hoisted" in it && "Fun" in it }
+                    names.filter { "ublic" in it && "Hoisted" in it && "Fun" in it },
                 )
             assertThat(protectedHoistedFuns.names())
                 .containsExactlyElementsIn(
-                    names.filter { "rotected" in it && "Hoisted" in it && "Fun" in it }
+                    names.filter { "rotected" in it && "Hoisted" in it && "Fun" in it },
                 )
             assertThat(publicHoistedProps.names())
                 .containsExactlyElementsIn(
                     names.filter {
                         "ublic" in it && "Hoisted" in it && ("Prop" in it || "Field" in it)
-                    }
+                    },
                 )
             assertThat(protectedHoistedProps.names())
                 .containsExactlyElementsIn(
                     names.filter {
                         "rotected" in it && "Hoisted" in it && ("Prop" in it || "Field" in it)
-                    }
+                    },
                 )
             assertThat(publicConlyFuns.names())
                 .containsExactlyElementsIn(
-                    names.filter { "ublic" in it && "Conly" in it && ("Fun" in it || "get" in it) }
+                    names.filter { "ublic" in it && "Conly" in it && ("Fun" in it || "get" in it) },
                 )
             assertThat(protectedConlyFuns.names())
                 .containsExactlyElementsIn(
                     names.filter {
                         "rotected" in it && "Conly" in it && ("Fun" in it || "get" in it)
-                    }
+                    },
                 )
             // Regular properties converted to accessors in java
             assertThat(publicConlyProps.names()).isEmpty()
@@ -2452,13 +2452,13 @@ internal class ClasslikeDocumentableConverterTest(private val displayLanguage: L
                 .containsExactlyElementsIn(
                     names.filter {
                         "ublic" in it && "Duplicated" in it && ("Fun" in it || "get" in it)
-                    }
+                    },
                 )
             assertThat(protectedDuplicatedFuns.names())
                 .containsExactlyElementsIn(
                     names.filter {
                         "rotected" in it && "Duplicated" in it && ("Fun" in it || "get" in it)
-                    }
+                    },
                 )
             assertThat(publicDuplicatedProps.names()).isEmpty()
             assertThat(protectedDuplicatedProps.names()).isEmpty()
@@ -2482,11 +2482,11 @@ internal class ClasslikeDocumentableConverterTest(private val displayLanguage: L
                 .containsExactlyElementsIn(names.filter { "rotected" in it && "Fun" in it })
             assertThat(publicDuplicatedProps.names())
                 .containsExactlyElementsIn(
-                    names.filter { "ublic" in it && ("Prop" in it || "Field" in it) }
+                    names.filter { "ublic" in it && ("Prop" in it || "Field" in it) },
                 )
             assertThat(protectedDuplicatedProps.names())
                 .containsExactlyElementsIn(
-                    names.filter { "rotected" in it && ("Prop" in it || "Field" in it) }
+                    names.filter { "rotected" in it && ("Prop" in it || "Field" in it) },
                 )
             assertThat(hoistedConstants).containsExactlyElementsIn(companionConstants)
             assertThat(hoistedConstants.names())

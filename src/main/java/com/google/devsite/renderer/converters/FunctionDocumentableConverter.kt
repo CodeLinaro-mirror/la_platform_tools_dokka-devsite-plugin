@@ -74,7 +74,7 @@ internal class FunctionDocumentableConverter(
                                     context = function,
                                 ),
                             modifiers = function.modifiers(jvmSourceSet).modifiersFor(hints),
-                        )
+                        ),
                     ),
                 description =
                     DefaultSymbolSummary(
@@ -92,9 +92,9 @@ internal class FunctionDocumentableConverter(
                                     // Propagates to return type instead
                                     nullability = Nullability.DONT_CARE,
                                 ),
-                        )
+                        ),
                     ),
-            )
+            ),
         )
     }
 
@@ -129,7 +129,7 @@ internal class FunctionDocumentableConverter(
                                 function
                                     .modifiers(function.getExpectOrCommonSourceSet())
                                     .modifiersFor(hints),
-                        )
+                        ),
                     ),
                 description =
                     DefaultSymbolSummary(
@@ -147,16 +147,16 @@ internal class FunctionDocumentableConverter(
                                     // Propagates to return type instead
                                     nullability = Nullability.DONT_CARE,
                                 ),
-                        )
+                        ),
                     ),
                 platforms = DefaultPlatformComponent(function.sourceSets),
-            )
+            ),
         )
     }
 
     /** @return the constructor summary component */
     fun summaryForConstructor(
-        function: DFunction
+        function: DFunction,
     ): TableRowSummaryItem<Nothing?, SymbolSummary<FunctionSignature>>? {
         val jvmSourceSet = function.getAsJavaSourceSet() ?: return null
         return DefaultTableRowSummaryItem(
@@ -173,15 +173,15 @@ internal class FunctionDocumentableConverter(
                                 // Propagates to return type instead
                                 nullability = Nullability.DONT_CARE,
                             ),
-                    )
+                    ),
                 ),
-            )
+            ),
         )
     }
 
     /** @return the constructor summary component */
     fun summaryForKmpConstructor(
-        function: DFunction
+        function: DFunction,
     ): KmpTableRowSummaryItem<Nothing?, SymbolSummary<FunctionSignature>> =
         DefaultKmpTableRowSummaryItem(
             KmpTableRowSummaryItem.Params(
@@ -199,10 +199,10 @@ internal class FunctionDocumentableConverter(
                                 // Propagates to return type instead
                                 nullability = Nullability.DONT_CARE,
                             ),
-                    )
+                    ),
                 ),
                 platforms = DefaultPlatformComponent(function.sourceSets),
-            )
+            ),
         )
 
     /** @return the function detail component */
@@ -250,7 +250,7 @@ internal class FunctionDocumentableConverter(
         // FunctionDocumentableConverter, but it's possible it could happen in other ways.
         if (function.isConstructor != (kind == SymbolDetail.SymbolKind.CONSTRUCTOR)) {
             throw RuntimeException(
-                "Constructor ${function.dri} is not being parsed correctly! File a bug on dackka!"
+                "Constructor ${function.dri} is not being parsed correctly! File a bug on dackka!",
             )
         }
 
@@ -279,7 +279,7 @@ internal class FunctionDocumentableConverter(
                         nullability = Nullability.DONT_CARE,
                     ),
                 metadataComponent = metadataConverter.getMetadataForFunction(function),
-            )
+            ),
         )
     }
 
@@ -314,7 +314,7 @@ internal class FunctionDocumentableConverter(
         // FunctionDocumentableConverter, but it's possible it could happen in other ways.
         if (function.isConstructor != (kind == SymbolDetail.SymbolKind.CONSTRUCTOR)) {
             throw RuntimeException(
-                "Constructor ${function.dri} is not being parsed correctly! File a bug on dackka!"
+                "Constructor ${function.dri} is not being parsed correctly! File a bug on dackka!",
             )
         }
 
@@ -346,29 +346,27 @@ internal class FunctionDocumentableConverter(
                     ),
                 platforms = DefaultPlatformComponent(function.sourceSets),
                 metadataComponent = metadataConverter.getMetadataForFunction(function),
-            )
+            ),
         )
     }
 
     internal fun DFunction.signature(isSummary: Boolean): FunctionSignature {
-        val receiver =
-            receiver?.let {
-                paramConverter.componentForParameter(
-                    param = it,
-                    isSummary = isSummary,
-                    isFromJava = isFromJava(),
-                    parent = this,
-                )
-            }
-        val parameters =
-            parameters.map {
-                paramConverter.componentForParameter(
-                    param = it,
-                    isSummary = isSummary,
-                    isFromJava = isFromJava(),
-                    parent = this,
-                )
-            }
+        val receiver = receiver?.let {
+            paramConverter.componentForParameter(
+                param = it,
+                isSummary = isSummary,
+                isFromJava = isFromJava(),
+                parent = this,
+            )
+        }
+        val parameters = parameters.map {
+            paramConverter.componentForParameter(
+                param = it,
+                isSummary = isSummary,
+                isFromJava = isFromJava(),
+                parent = this,
+            )
+        }
         val typeParameters =
             this.generics.map {
                 paramConverter.componentForTypeParameter(param = it, isFromJava = isFromJava())
@@ -394,7 +392,7 @@ internal class FunctionDocumentableConverter(
                     },
                 // TODO(handle sourceSet-varying deprecations b/262711247)
                 isDeprecated = annotations(getExpectOrCommonSourceSet()).isDeprecated(),
-            )
+            ),
         )
     }
 
@@ -433,10 +431,10 @@ internal class FunctionDocumentableConverter(
                             nullability = Nullability.DONT_CARE,
                             displayLanguage =
                                 displayLanguage, // Fake synthetic classes can't be null
-                        )
+                        ),
                     ),
                 displayLanguage = displayLanguage,
-            )
+            ),
         )
     }
 }

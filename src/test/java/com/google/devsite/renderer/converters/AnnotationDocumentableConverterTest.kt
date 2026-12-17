@@ -558,7 +558,7 @@ internal class AnnotationDocumentableConverterTest(displayLanguage: Language) :
                         listOf(
                             "java.lang.annotation.Retention",
                             "static java.lang.annotation.RetentionPolicy.CLASS",
-                        )
+                        ),
                 )
         val anno = module.annotationComponents(module.classlike("Foo")!!).single()
         val param = anno.data.parameters.single()
@@ -569,7 +569,7 @@ internal class AnnotationDocumentableConverterTest(displayLanguage: Language) :
         assertThat(link.name).isEqualTo("RetentionPolicy.CLASS")
         assertThat(link.url)
             .isEqualTo(
-                "https://developer.android.com/reference/java/lang/annotation/RetentionPolicy.html#CLASS"
+                "https://developer.android.com/reference/java/lang/annotation/RetentionPolicy.html#CLASS",
             )
     }
 
@@ -612,7 +612,7 @@ internal class AnnotationDocumentableConverterTest(displayLanguage: Language) :
                         public void foo() {}
                     }
                     """,
-                )
+                ),
             )
         val foo =
             module.packages

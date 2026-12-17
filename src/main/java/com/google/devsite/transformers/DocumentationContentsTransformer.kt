@@ -205,7 +205,7 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
 
     context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
     private fun transform(
-        documentation: SourceSetDependent<DocumentationNode>
+        documentation: SourceSetDependent<DocumentationNode>,
     ): SourceSetDependent<DocumentationNode> {
         return documentation.mapValues { transform(it.value) }
     }
@@ -213,7 +213,7 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
     context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
     private fun transform(documentationNode: DocumentationNode): DocumentationNode {
         return documentationNode.copy(
-            children = documentationNode.children.mapNotNull { transform(it) }
+            children = documentationNode.children.mapNotNull { transform(it) },
         )
     }
 

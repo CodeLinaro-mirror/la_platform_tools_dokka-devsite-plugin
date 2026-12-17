@@ -25,15 +25,14 @@ import kotlinx.html.FlowContent
 
 /** Default implementation of a function parameter type. */
 internal data class DefaultTypeProjectionComponent(
-    override val data: TypeProjectionComponent.Params
+    override val data: TypeProjectionComponent.Params,
 ) : TypeProjectionComponent {
-    override fun render(into: FlowContent) =
-        into.run {
-            data.annotationComponents.render(this, separator = "", terminator = { +" " })
-            data.type.render(this)
-            data.generics.render(into, ShouldBreak.NO, brackets = "<>")
-            if (data.displayLanguage == Language.KOTLIN) +data.nullability.renderAsKotlinSuffix()
-        }
+    override fun render(into: FlowContent) = into.run {
+        data.annotationComponents.render(this, separator = "", terminator = { +" " })
+        data.type.render(this)
+        data.generics.render(into, ShouldBreak.NO, brackets = "<>")
+        if (data.displayLanguage == Language.KOTLIN) +data.nullability.renderAsKotlinSuffix()
+    }
 
     override fun toString() =
         data.annotationComponents.joinMaybePrefix(postfix = " ") +

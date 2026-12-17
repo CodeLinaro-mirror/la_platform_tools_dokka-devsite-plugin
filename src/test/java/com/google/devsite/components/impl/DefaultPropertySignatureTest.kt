@@ -37,7 +37,7 @@ class DefaultPropertySignatureTest {
                 """
 <div>foo</div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 
@@ -45,7 +45,7 @@ class DefaultPropertySignatureTest {
     fun `Signature with receiver renders correctly`() {
         val component =
             DefaultPropertySignature(
-                Params(name = NoopLink("foo"), receiver = NoopParameterComponent("String"))
+                Params(name = NoopLink("foo"), receiver = NoopParameterComponent("String")),
             )
 
         val output = createHTML().div { component.render(this) }.trim()
@@ -56,7 +56,7 @@ class DefaultPropertySignatureTest {
                 """
 <div>String.foo</div>
             """
-                    .trim()
+                    .trim(),
             )
     }
 }

@@ -45,7 +45,7 @@ internal fun Documentable.modifiers(sourceSet: DokkaConfiguration.DokkaSourceSet
 
 /** Returns a list of modifiers stored in the AdditionalModifiers extra field i.e. VarArg */
 internal fun <T : WithExtraProperties<*>> T.getExtraModifiers(
-    sourceSet: DokkaConfiguration.DokkaSourceSet
+    sourceSet: DokkaConfiguration.DokkaSourceSet,
 ): List<String> {
     val result = ArrayList<String>(2)
     addExtraModifiersTo(sourceSet, result)
@@ -63,7 +63,7 @@ private fun <T : WithExtraProperties<*>> T.addExtraModifiersTo(
 
 /** @return true if the modifiers represent a constant symbol, false otherwise */
 internal fun DProperty.isConstant(
-    modifiers: List<String> = modifiers(getExpectOrCommonSourceSet())
+    modifiers: List<String> = modifiers(getExpectOrCommonSourceSet()),
 ): Boolean {
     return "const" in modifiers ||
         // A Java `static final` property is generally a constant, but due to b/241259955 could be

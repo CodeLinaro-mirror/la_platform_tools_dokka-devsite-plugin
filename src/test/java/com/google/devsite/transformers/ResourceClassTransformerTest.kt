@@ -32,7 +32,7 @@ class ResourceClassTransformerTest : BaseTransformerTest() {
             public final class Foo {
                 public static final class Bar {}
             }
-            """
+            """,
         ) { dModule ->
             val topLevelClasses = dModule.packages.single().classlikes
             assertThat(topLevelClasses).hasSize(1)
@@ -55,7 +55,7 @@ class ResourceClassTransformerTest : BaseTransformerTest() {
             /src/com/other/Other.java
             package com.other;
             public class Other {}
-            """
+            """,
         ) { dModule ->
             assertThat(dModule.packages.map { it.name }).containsExactly("com.other")
         }
@@ -72,7 +72,7 @@ class ResourceClassTransformerTest : BaseTransformerTest() {
             /src/com/sample/Other.java
             package com.sample;
             public final class Other {}
-            """
+            """,
         ) { dModule ->
             val topLevelClasses = dModule.packages.single().classlikes
             assertThat(topLevelClasses.map { it.name }).containsExactly("Other")
@@ -93,7 +93,7 @@ class ResourceClassTransformerTest : BaseTransformerTest() {
             package com.sample;
             public final class Other {}
             }
-            """
+            """,
         ) { dModule ->
             val topLevelClasses = dModule.packages.single().classlikes
             assertThat(topLevelClasses.map { it.name }).containsExactly("Other")
@@ -117,7 +117,7 @@ class ResourceClassTransformerTest : BaseTransformerTest() {
               }
               public static final class styleable {}
             }
-            """
+            """,
         ) { dModule ->
             val topLevelClasses = dModule.packages.single().classlikes
             assertThat(topLevelClasses).hasSize(1)

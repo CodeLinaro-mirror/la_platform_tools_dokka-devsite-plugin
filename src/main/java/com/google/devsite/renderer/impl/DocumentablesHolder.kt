@@ -190,7 +190,7 @@ internal class DocumentablesHolder(
                     (objectsNamedCompanion - companionsMap.await().keys).forEach {
                         throw RuntimeException(
                             "Object with illegal name: named 'Companion' but is not a companion " +
-                                "object: $it."
+                                "object: $it.",
                         )
                     }
                 }
@@ -228,29 +228,28 @@ internal class DocumentablesHolder(
         // analysisMap = scope.async {
         // setUpAnalysis(context, analysisPlugin.querySingle { sampleAnalysisEnvironmentCreator }) }
 
-        classGraph =
-            scope.async {
-                computeClassGraph(
-                    // fine because companions that participate in the hierarchy should be displayed
-                    allClasslikesToDisplay(),
-                    externalDocumentableProvider,
-                    context.configuration.sourceSets,
-                )
-            }
-        documentablesGraph =
-            scope.async { computeDocumentablesGraph(classGraph.await(), packages.await()) }
+        classGraph = scope.async {
+            computeClassGraph(
+                // fine because companions that participate in the hierarchy should be displayed
+                allClasslikesToDisplay(),
+                externalDocumentableProvider,
+                context.configuration.sourceSets,
+            )
+        }
+        documentablesGraph = scope.async {
+            computeDocumentablesGraph(classGraph.await(), packages.await())
+        }
 
         @OptIn(InternalDokkaApi::class)
-        nestedClasslikesJob =
-            scope.launch {
-                packages().parallelMap { aPackage ->
-                    for (classlike in allClasslikes[aPackage.dri]!!.await()) {
-                        nestedClasslikes[classlike.dri] = async {
-                            computeClasslikes(classlike.explodedNestedClasslikes)
-                        }
+        nestedClasslikesJob = scope.launch {
+            packages().parallelMap { aPackage ->
+                for (classlike in allClasslikes[aPackage.dri]!!.await()) {
+                    nestedClasslikes[classlike.dri] = async {
+                        computeClasslikes(classlike.explodedNestedClasslikes)
                     }
                 }
             }
+        }
     }
 
     suspend fun packages(): List<DPackage> = packages.await()
@@ -504,9 +503,10 @@ internal class DocumentablesHolder(
      * This method uses @file:JvmName if it exists or the filename with "Kt" appended
      */
     private fun <T> List<T>.mapToSyntheticNames(): Map<String, List<T>>
-        where T : Documentable, T : WithSources =
-        map { it.sources to it }
-            .groupBy({ (_, function) -> nameForSyntheticClass(function) }) { it.second }
+        where T : Documentable, T : WithSources = map {
+        it.sources to it
+    }
+        .groupBy({ (_, function) -> nameForSyntheticClass(function) }) { it.second }
 
     private fun computeEnums(docs: List<Documentable>): List<DEnum> {
         return docs.filterIsInstance<DEnum>().sortedWith(simpleDocumentableComparator)

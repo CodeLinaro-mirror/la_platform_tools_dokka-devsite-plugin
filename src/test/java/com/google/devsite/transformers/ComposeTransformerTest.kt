@@ -58,7 +58,7 @@ class ComposeTransformerTest : BaseTransformerTest() {
             """
             class Foo
             """
-                .trimIndent()
+                .trimIndent(),
         ) { dPackage ->
             assertThat(dPackage.hasComposeProperties()).isFalse()
             assertThat(dPackage.composables()).isEmpty()
@@ -73,7 +73,7 @@ class ComposeTransformerTest : BaseTransformerTest() {
             """
             @Composable fun TestComposable() = Unit
             """
-                .trimIndent()
+                .trimIndent(),
         ) { dPackage ->
             assertThat(dPackage.hasComposeProperties()).isTrue()
             assertThat(dPackage.composeModifiers()).isEmpty()
@@ -104,7 +104,7 @@ class ComposeTransformerTest : BaseTransformerTest() {
             """
             fun Modifier.TestModifier() = Unit
             """
-                .trimIndent()
+                .trimIndent(),
         ) { dPackage ->
             assertThat(dPackage.hasComposeProperties()).isTrue()
             assertThat(dPackage.composables()).isEmpty()
@@ -136,7 +136,7 @@ class ComposeTransformerTest : BaseTransformerTest() {
             fun Modifier.TestModifier() = Unit
             fun nonComposeFunction() = Unit
             """
-                .trimIndent()
+                .trimIndent(),
         ) { dPackage ->
             assertThat(dPackage.hasComposeProperties()).isTrue()
             assertThat(dPackage.functions).hasSize(3)
@@ -177,7 +177,7 @@ class ComposeTransformerTest : BaseTransformerTest() {
             @Composable fun Int.TestComposable(s: String) = Unit
             @Composable fun TestComposable(s: String) = Unit
             """
-                .trimIndent()
+                .trimIndent(),
         ) { dPackage ->
             assertThat(dPackage.hasComposeProperties()).isTrue()
             assertThat(dPackage.composeModifiers()).isEmpty()
@@ -201,7 +201,7 @@ class ComposeTransformerTest : BaseTransformerTest() {
                         "kotlin.Int.TestComposable()",
                         "kotlin.Int.TestComposable(kotlin.String)",
                         "kotlin.String.TestComposable()",
-                    )
+                    ),
                 )
         }
     }
@@ -214,7 +214,7 @@ class ComposeTransformerTest : BaseTransformerTest() {
             fun Modifier.TestModifierA() = Unit
             fun Modifier.TestModifierC() = Unit
             """
-                .trimIndent()
+                .trimIndent(),
         ) { dPackage ->
             assertThat(dPackage.hasComposeProperties()).isTrue()
             assertThat(dPackage.composables()).isEmpty()
@@ -241,7 +241,7 @@ class ComposeTransformerTest : BaseTransformerTest() {
                 fun Modifier.TestModifierB() = Unit
             }
             """
-                .trimIndent()
+                .trimIndent(),
         ) { dPackage ->
             assertThat(dPackage.hasComposeProperties()).isFalse()
             assertThat(dPackage.composables()).isEmpty()
@@ -270,7 +270,7 @@ class ComposeTransformerTest : BaseTransformerTest() {
             @Composable fun TestComposable() = Unit
             /** Documentation for third composable. */
             @Composable fun Int.TestComposable() = Unit
-            """
+            """,
         ) { dPackage ->
             val composable = dPackage.composables().single()
             // Don't test the exact structure of the Documentation object, just verify that it
@@ -289,7 +289,7 @@ class ComposeTransformerTest : BaseTransformerTest() {
             @Composable fun TestComposable(i: Int) = Unit
             @Composable fun TestComposable() = Unit
             @Composable fun Int.TestComposable() = Unit
-            """
+            """,
         ) { dPackage ->
             val composable = dPackage.composables().single()
             assertThat(composable.sourceSets).hasSize(1)

@@ -38,9 +38,9 @@ class DefaultInheritedSymbolsTest {
                     DefaultSummaryList(
                         SummaryList.Params(
                             items =
-                                listOf(NoopTableRowTypeSummaryItemF, NoopTableRowTypeSummaryItemF)
-                        )
-                    )
+                                listOf(NoopTableRowTypeSummaryItemF, NoopTableRowTypeSummaryItemF),
+                        ),
+                    ),
             )
 
         val component =
@@ -48,7 +48,7 @@ class DefaultInheritedSymbolsTest {
                 InheritedSymbolsList.Params(
                     header = DefaultTableTitle(TableTitle.Params("Inherited Methods", big = true)),
                     inheritedSymbolSummaries = inheritedSymbols,
-                )
+                ),
             )
 
         val output = createHTML().body { component.render(this) }.trim()
@@ -87,7 +87,7 @@ class DefaultInheritedSymbolsTest {
                   </div>
                 </body>
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
     }
 
@@ -98,7 +98,7 @@ class DefaultInheritedSymbolsTest {
                 InheritedSymbolsList.Params(
                     header = DefaultTableTitle(TableTitle.Params("Inherited Methods", big = true)),
                     inheritedSymbolSummaries = HashMap(),
-                )
+                ),
             )
 
         val output = createHTML().body { component.render(this) }.trim()
@@ -109,7 +109,7 @@ class DefaultInheritedSymbolsTest {
                 """
                 <body></body>
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
     }
 }

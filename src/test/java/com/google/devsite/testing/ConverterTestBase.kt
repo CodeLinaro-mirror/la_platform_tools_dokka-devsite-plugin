@@ -151,10 +151,9 @@ internal abstract class ConverterTestBase(
         val normalClasses =
             packages.flatMap { it.classlikes }.mapNotNull { it.explicitSubClasslike(name) }
         val converterHolder = ConverterHolder(this@ConverterTestBase, this)
-        val synthetics =
-            packages.flatMap {
-                converterHolder.holder.computeSyntheticClasses(it).filter { it.name == name }
-            }
+        val synthetics = packages.flatMap {
+            converterHolder.holder.computeSyntheticClasses(it).filter { it.name == name }
+        }
         return normalClasses + synthetics
     }
 
@@ -555,7 +554,7 @@ internal abstract class ConverterTestBase(
     }
 
     protected fun DModule.functionSummaries(
-        hints: ModifierHints = defaultHints
+        hints: ModifierHints = defaultHints,
     ): Map<String, TypeSummaryItem<FunctionSignature>> {
         return functions()!!.associate {
             it.name to functionConverter().summary(it, hints.copy(isSummary = true))!!
@@ -570,7 +569,7 @@ internal abstract class ConverterTestBase(
     }
 
     protected fun DModule.functionSignature(
-        doc: DModule.() -> DFunction = ::smartDoc
+        doc: DModule.() -> DFunction = ::smartDoc,
     ): FunctionSignature {
         return with(functionConverter()) {
             this@functionSignature.doc().signature(isSummary = false)

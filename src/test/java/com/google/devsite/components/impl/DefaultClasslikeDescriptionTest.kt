@@ -38,8 +38,8 @@ class DefaultClasslikeDescriptionTest {
                     hierarchy =
                         DefaultClassHierarchy(
                             ClassHierarchy.Params(
-                                parents = listOf(NoopTypeProjectionComponent("some class"))
-                            )
+                                parents = listOf(NoopTypeProjectionComponent("some class")),
+                            ),
                         ),
                     primarySignature = NoopClasslikeSignature(),
                     relatedSymbols =
@@ -49,10 +49,11 @@ class DefaultClasslikeDescriptionTest {
                                 emptySummaryList(),
                                 emptyList(),
                                 emptySummaryList(),
-                            )
+                            ),
                         ),
-                    descriptionDocs = listOf(DefaultRaw(Raw.Params("description description docs"))),
-                )
+                    descriptionDocs =
+                        listOf(DefaultRaw(Raw.Params("description description docs"))),
+                ),
             )
 
         val output = createHTML().body { component.render(this) }.trim()
@@ -78,7 +79,7 @@ class DefaultClasslikeDescriptionTest {
   <hr>
 description description docs</body>
             """
-                    .trim()
+                    .trim(),
             )
     }
 }

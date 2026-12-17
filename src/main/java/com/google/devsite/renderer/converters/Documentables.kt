@@ -306,7 +306,7 @@ internal fun <T> PropertyContainer<T>.addModifier(
                     sourceSets.associateWith { sourceSet ->
                         val previous = modifiers.content[sourceSet] ?: emptySet()
                         previous + newModifier
-                    }
+                    },
                 )
             }
         }
@@ -441,12 +441,11 @@ fun <T> PropertyContainer<T>.addAnnotations(
             // There are existing annotations, add the new elements to each source set. The content
             // for Annotations takes a list with both direct and file annotations, so include both
             // previous lists for the new annotations.
-            val newAnnotations =
-                sourceSets.associateWith {
-                    val previousDirect = annotations.directAnnotations[it] ?: emptyList()
-                    val previousFile = annotations.fileLevelAnnotations[it] ?: emptyList()
-                    previousDirect + previousFile + newAnnotationElements
-                }
+            val newAnnotations = sourceSets.associateWith {
+                val previousDirect = annotations.directAnnotations[it] ?: emptyList()
+                val previousFile = annotations.fileLevelAnnotations[it] ?: emptyList()
+                previousDirect + previousFile + newAnnotationElements
+            }
             annotations.copy(myContent = newAnnotations)
         }
             // No existing annotations, create them with the new elements in each source set
@@ -557,9 +556,9 @@ fun DFunction.convertReceiverForJava() =
  */
 fun List<DProperty>.gettersAndSetters(): List<DFunction> {
     return filter {
-            // JvmFields are only accessed as fields, not through accessors
-            !it.isJvmField()
-        }
+        // JvmFields are only accessed as fields, not through accessors
+        !it.isJvmField()
+    }
         .flatMap {
             listOfNotNull(
                 updateAccessor(it.getter, it, getter = true),
@@ -597,11 +596,11 @@ private fun updateAccessor(
             updatedAccessor.copy(
                 documentation =
                     injectPropertyDocsToAccessor(updatedAccessor, property)
-                        .correctTagsInAccessorDocs(updatedAccessor, getter = getter)
+                        .correctTagsInAccessorDocs(updatedAccessor, getter = getter),
             )
         }
     return updatedAccessor.withNewExtras(
-        updatedAccessor.extra.plus(SourceProperty(property, getter))
+        updatedAccessor.extra.plus(SourceProperty(property, getter)),
     )
 }
 
@@ -693,7 +692,7 @@ private fun SourceSetDependent<DocumentationNode>.correctTagsInAccessorDocs(
                     is Property -> Description(it.root)
                     else -> it
                 }
-            }
+            },
         )
     }
 }

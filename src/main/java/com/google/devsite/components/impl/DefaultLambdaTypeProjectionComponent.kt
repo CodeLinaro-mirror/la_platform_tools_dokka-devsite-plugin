@@ -26,26 +26,25 @@ import kotlinx.html.FlowContent
 
 /** Default implementation of a function parameter type. */
 internal data class DefaultLambdaTypeProjectionComponent(
-    override val data: LambdaTypeProjectionComponent.Params
+    override val data: LambdaTypeProjectionComponent.Params,
 ) : LambdaTypeProjectionComponent {
-    override fun render(into: FlowContent) =
-        into.run {
-            if (data.nullability.nullable) +"("
-            data.annotationComponents.render(this, separator = "", terminator = { +" " })
-            data.lambdaModifiers.render(this, terminator = { +Entities.nbsp })
-            if (data.receiver != null) {
-                data.receiver.render(this)
-                +"."
-            }
-            data.lambdaParams.render(this, brackets = "()")
-            +" "
-            nobr { +"->" }
-            +" "
-            data.returnType.render(this)
-            // Render any generics on the return type
-            data.generics.render(into, ShouldBreak.NO, brackets = "<>")
-            if (data.nullability.nullable) +")?"
+    override fun render(into: FlowContent) = into.run {
+        if (data.nullability.nullable) +"("
+        data.annotationComponents.render(this, separator = "", terminator = { +" " })
+        data.lambdaModifiers.render(this, terminator = { +Entities.nbsp })
+        if (data.receiver != null) {
+            data.receiver.render(this)
+            +"."
         }
+        data.lambdaParams.render(this, brackets = "()")
+        +" "
+        nobr { +"->" }
+        +" "
+        data.returnType.render(this)
+        // Render any generics on the return type
+        data.generics.render(into, ShouldBreak.NO, brackets = "<>")
+        if (data.nullability.nullable) +")?"
+    }
 
     override fun toString(): String {
         val result =

@@ -70,7 +70,7 @@ internal class ParameterDocumentableConverterTest(private val displayLanguage: L
         kotlinOnly {
             assertThat(paramType.link().url)
                 .isEqualTo(
-                    "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html"
+                    "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html",
                 )
         }
     }
@@ -1030,7 +1030,7 @@ internal class ParameterDocumentableConverterTest(private val displayLanguage: L
                 assertThat(paramType.link().name).isEqualTo("Int")
                 assertThat(paramType.link().url)
                     .isEqualTo(
-                        "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html"
+                        "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html",
                     )
             }
         }
@@ -1160,7 +1160,7 @@ internal class ParameterDocumentableConverterTest(private val displayLanguage: L
             kotlinOnly {
                 assertThat(paramType.link().url)
                     .isEqualTo(
-                        "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html"
+                        "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html",
                     )
             }
         }
@@ -1513,12 +1513,12 @@ internal class ParameterDocumentableConverterTest(private val displayLanguage: L
             assertThat(list.link().url)
                 .isEqualTo(
                     "https://kotlinlang.org/api/core/" +
-                        "kotlin-stdlib/kotlin.collections/-list/index.html"
+                        "kotlin-stdlib/kotlin.collections/-list/index.html",
                 )
             assertThat(list.alternativeLink()?.url)
                 .isEqualTo(
                     "https://kotlinlang.org/api/core/" +
-                        "kotlin-stdlib/kotlin.collections/-mutable-list/index.html"
+                        "kotlin-stdlib/kotlin.collections/-mutable-list/index.html",
                 )
 
             val entry = module.param("entry").data.type
@@ -1527,12 +1527,12 @@ internal class ParameterDocumentableConverterTest(private val displayLanguage: L
             assertThat(entry.link().url)
                 .isEqualTo(
                     "https://kotlinlang.org/api/core/" +
-                        "kotlin-stdlib/kotlin.collections/-map/-entry/index.html"
+                        "kotlin-stdlib/kotlin.collections/-map/-entry/index.html",
                 )
             assertThat(entry.alternativeLink()?.url)
                 .isEqualTo(
                     "https://kotlinlang.org/api/core" +
-                        "/kotlin-stdlib/kotlin.collections/-mutable-map/-mutable-entry/index.html"
+                        "/kotlin-stdlib/kotlin.collections/-mutable-map/-mutable-entry/index.html",
                 )
         }
 
@@ -1568,12 +1568,12 @@ internal class ParameterDocumentableConverterTest(private val displayLanguage: L
             assertThat(returnType.link().url)
                 .isEqualTo(
                     "https://kotlinlang.org/api/core/" +
-                        "kotlin-stdlib/kotlin.collections/-list/index.html"
+                        "kotlin-stdlib/kotlin.collections/-list/index.html",
                 )
             assertThat(returnType.alternativeLink()?.url)
                 .isEqualTo(
                     "https://kotlinlang.org/api/core/" +
-                        "kotlin-stdlib/kotlin.collections/-mutable-list/index.html"
+                        "kotlin-stdlib/kotlin.collections/-mutable-list/index.html",
                 )
         }
     }

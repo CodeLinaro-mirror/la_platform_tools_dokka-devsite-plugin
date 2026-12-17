@@ -33,7 +33,7 @@ import kotlinx.html.pre
 
 /** Default implementation of a fully documented function. */
 internal data class DefaultKmpSymbolDetail<T : SymbolSignature>(
-    override val data: KmpSymbolDetail.Params<T>
+    override val data: KmpSymbolDetail.Params<T>,
 ) : KmpSymbolDetail<T> {
     override fun render(into: FlowContent) =
         into.div(classes = "api-item") {
@@ -95,8 +95,9 @@ internal data class DefaultKmpSymbolDetail<T : SymbolSignature>(
             data.metadata.sortedBy { descriptionSorter(it) }.render(this, separator = null)
         }
 
-    override fun layout(into: FlowContent, contents: DIV.() -> Unit) =
-        into.run { devsiteFilter { into.div(classes = "list") { contents() } } }
+    override fun layout(into: FlowContent, contents: DIV.() -> Unit) = into.run {
+        devsiteFilter { into.div(classes = "list") { contents() } }
+    }
 
     override fun toString() =
         (data.extFunctionClass ?: "") +
