@@ -2310,18 +2310,23 @@ internal class DocTagConverterTest(private val displayLanguage: Language) :
         assertThat(theLink.params["href"]).isEqualTo("package-summary.html#MemoryVisibility")
     }
 
-    @Ignore // b/278255321; go/dokka-upstream-bug/2949
     @Test
     fun `Test @value tag`() {
         val module =
             """
             |/** An at-value tag: {@value VALUE_1}. */
-            |public enum Foo { VALUE_1, VALUE_2 }
+            |public class Foo {
+            |    public static final int VALUE_1 = 0;
+            |}
         """
                 .render(java = true)
         val documentation = module.documentation({ this.explicitClasslike("Foo") })
         val description = (documentation.first() as DescriptionComponent).text()
         assertThat(description).doesNotContain("{@value")
+        // TODO b/278255321; go/dokka-upstream-bug/2949 -- this should be the inlined value
+        assertThat(description).contains("VALUE_1")
+        // The tag isn't supported yet, but there isn't a warning that it is unrecognized
+        assertThat(logs).isEmpty()
     }
 
     @Test

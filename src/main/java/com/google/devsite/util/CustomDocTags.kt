@@ -97,7 +97,10 @@ enum class CustomDocTags(val tag: String) {
     DOC_ROOT("docRoot"),
     USES_MATH_JAX("usesMathJax"),
     SAMPLE("sample"),
-    INHERIT_DOC("inheritDoc");
+    INHERIT_DOC("inheritDoc"),
+    // This is a javadoc tag that isn't supported by dokka, not a custom doc tag, but we shouldn't
+    // warn when it is used.
+    VALUE("value");
 
     override fun toString() = tag
 
