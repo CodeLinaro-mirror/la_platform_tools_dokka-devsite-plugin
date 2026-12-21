@@ -18,6 +18,7 @@ package com.google.devsite.transformers
 
 import androidx.tracing.Tracer
 import com.google.devsite.className
+import com.google.devsite.renderer.converters.getExpectOrCommonSourceSet
 import com.google.devsite.util.CustomDocTags
 import com.google.devsite.util.copy
 import com.google.devsite.util.trace
@@ -214,7 +215,15 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
     private fun transform(
         documentation: SourceSetDependent<DocumentationNode>,
     ): SourceSetDependent<DocumentationNode> {
-        return documentation.mapValues { transform(it.value) }
+        val expectOrCommonSourceSet = documentable.getExpectOrCommonSourceSet()
+        // Only transform the expect/common source set, because that's the one used for KMP display
+        return documentation.mapValues { [sourceSet, documentationNode] ->
+            if (sourceSet.sourceSetID == expectOrCommonSourceSet.sourceSetID) {
+                transform(documentationNode)
+            } else {
+                documentationNode
+            }
+        }
     }
 
     context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)

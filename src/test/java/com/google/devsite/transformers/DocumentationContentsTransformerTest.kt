@@ -18,6 +18,7 @@ package com.google.devsite.transformers
 
 import com.google.common.truth.Truth.assertThat
 import com.google.devsite.testing.defaultPluginsConfiguration
+import org.jetbrains.dokka.DokkaSourceSetID
 import org.jetbrains.dokka.model.Documentable
 import org.jetbrains.dokka.model.asPrintableTree
 import org.jetbrains.dokka.model.doc.CustomDocTag
@@ -487,13 +488,125 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
         }
     }
 
-    /** Checks that the structure of the item's documentation is as expected. */
-    private fun Documentable.assertDocumentationContents(expectedContents: String) {
+    @Test
+    fun `Only expect or common documentation is transformed for KMP`() {
+        val configuration = dokkaConfiguration {
+            sourceSets {
+                sourceSet {
+                    name = "commonMain"
+                    displayName = "commonMain"
+                    sourceRoots = listOf("src/commonMain")
+                    analysisPlatform = "common"
+                    skipEmptyPackages = true
+                }
+                sourceSet {
+                    name = "jvmMain"
+                    displayName = "jvmMain"
+                    sourceRoots = listOf("src/jvmMain")
+                    analysisPlatform = "jvm"
+                    dependentSourceSets = setOf(DokkaSourceSetID("root", "commonMain"))
+                    skipEmptyPackages = true
+                }
+            }
+            pluginsConfigurations = defaultPluginsConfiguration
+        }
+
+        testTransformer(
+            """
+            /src/commonMain/com/sample/Foo.kt
+            package com.sample
+            /** Common <!--common comment--> {@unknownExpect} */
+            expect class Foo
+
+            /src/jvmMain/com/sample/Foo.kt
+            package com.sample
+            /** Jvm <!--jvm comment--> {@unknownActual} */
+            actual class Foo
+
+            /** JvmOnly <!--jvm only comment--> {@unknownJvmOnly} */
+            class JvmOnly
+            """,
+            configuration = configuration,
+            expectedWarnings =
+                listOf(
+                    "/src/commonMain/com/sample/Foo.kt:3 Unknown doc tag 'unknownExpect' in DClass Foo",
+                    "/src/jvmMain/com/sample/Foo.kt:6 Unknown doc tag 'unknownJvmOnly' in DClass JvmOnly",
+                ),
+        ) { dModule ->
+            val classlikes = dModule.packages.single().classlikes
+
+            val fooClass = classlikes.single { it.name == "Foo" }
+            assertThat(fooClass.documentation.keys.map { it.displayName })
+                .containsExactly("commonMain", "jvmMain")
+
+            // The expect documentation is transformed
+            fooClass.assertDocumentationContents(
+                sourceSetName = "commonMain",
+                expectedContents =
+                    """
+                    DocumentationNode
+                    └─ Description
+                       └─ P(params={})
+                          ├─ Text(body="Common ", params={})
+                          └─ CustomDocTag(name=unknownExpect, params={})
+                    """
+                        .trimIndent(),
+            )
+
+            // The actual documentation is untouched
+            fooClass.assertDocumentationContents(
+                sourceSetName = "jvmMain",
+                expectedContents =
+                    """
+                    DocumentationNode
+                    └─ Description
+                       └─ P(params={})
+                          ├─ Text(body="Jvm ", params={})
+                          ├─ Text(body="<!--jvm comment-->", params={content-type=html})
+                          └─ Text(body=" {@unknownActual}", params={})
+                    """
+                        .trimIndent(),
+            )
+
+            // Platform-only declarations are transformed
+            val jvmOnlyClass = classlikes.single { it.name == "JvmOnly" }
+            assertThat(jvmOnlyClass.documentation.keys.map { it.displayName })
+                .containsExactly("jvmMain")
+            jvmOnlyClass.assertDocumentationContents(
+                sourceSetName = "jvmMain",
+                expectedContents =
+                    """
+                    DocumentationNode
+                    └─ Description
+                       └─ P(params={})
+                          ├─ Text(body="JvmOnly ", params={})
+                          └─ CustomDocTag(name=unknownJvmOnly, params={})
+                    """
+                        .trimIndent(),
+            )
+        }
+    }
+
+    /**
+     * Checks that the structure of the item's documentation is as expected.
+     *
+     * If [sourceSetName] is provided, checks the documentation for the source set with that display
+     * name; otherwise expects documentation for a single source set.
+     */
+    private fun Documentable.assertDocumentationContents(
+        expectedContents: String,
+        sourceSetName: String? = null,
+    ) {
+        val documentationNode =
+            if (sourceSetName == null) {
+                documentation.values.single()
+            } else {
+                documentation.entries.single { it.key.displayName == sourceSetName }.value
+            }
         // Customize printing to reduce duplicate contents (the default includes an element's
         // children on each line).
         val actualContents =
-            documentation.values
-                .single()
+            documentationNode
                 .asPrintableTree { item ->
                     when (item) {
                         is DocumentationNode -> append("DocumentationNode")
