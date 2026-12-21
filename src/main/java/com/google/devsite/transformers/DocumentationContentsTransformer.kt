@@ -19,8 +19,10 @@ package com.google.devsite.transformers
 import androidx.tracing.Tracer
 import com.google.devsite.className
 import com.google.devsite.renderer.converters.getExpectOrCommonSourceSet
+import com.google.devsite.renderer.converters.skipDocumentationChecks
 import com.google.devsite.util.CustomDocTags
 import com.google.devsite.util.copy
+import com.google.devsite.util.printWarningFor
 import com.google.devsite.util.trace
 import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
 import org.jetbrains.dokka.model.DAnnotation
@@ -54,6 +56,7 @@ import org.jetbrains.dokka.model.doc.DocumentationNode
 import org.jetbrains.dokka.model.doc.Img
 import org.jetbrains.dokka.model.doc.P
 import org.jetbrains.dokka.model.doc.Param
+import org.jetbrains.dokka.model.doc.Pre
 import org.jetbrains.dokka.model.doc.Property
 import org.jetbrains.dokka.model.doc.Receiver
 import org.jetbrains.dokka.model.doc.Return
@@ -79,8 +82,16 @@ import org.jetbrains.dokka.utilities.DokkaLogger
  * * Replaces `{@docRoot}` with `/`
  * * Strips HTML comments (e.g. `<!--comment-->`)
  * * Extracts custom tags into [CustomDocTag]s.
+ * * Converts `@author` tags into `@sample` tags for AndroidX's sample parsing workaround
+ *   (b/427708573).
+ *
+ * Also, if [unformattedIdentifierAllowlist] is provided, checks the documentation for unformatted
+ * identifiers and warns for any which aren't in the allowlist.
  */
-class DocumentationContentsTransformer(private val tracer: Tracer) : DocumentableTransformer {
+class DocumentationContentsTransformer(
+    private val unformattedIdentifierAllowlist: Set<String>?,
+    private val tracer: Tracer,
+) : DocumentableTransformer {
     override fun invoke(original: DModule, context: DokkaContext): DModule {
         return tracer.trace("DocumentationContentsTransformer") {
             context(original, context.logger) {
@@ -241,6 +252,9 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
      */
     context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
     private fun transform(tagWrapper: TagWrapper): TagWrapper? {
+        // TODO(b/599424944): support attr tag
+        if (tagWrapper is CustomTagWrapper && tagWrapper.name == "attr") return tagWrapper
+
         // Workaround for not being able to interleave samples: AndroidX replaces `@sample` tags
         // with `@author` tags, convert them back to samples.
         val tagWrapper =
@@ -317,7 +331,8 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
                 is Var,
                 is A,
                 is Img,
-                is DocumentationLink -> docTag.children
+                is DocumentationLink,
+                is Pre -> docTag.children
                 else -> transformDocTagsMergingText(docTag.children)
             }
 
@@ -338,8 +353,11 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
     context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
     private fun extractCustomDocTags(text: Text): DocTag {
         val results = CustomDocTags.DOC_TAG_PATTERN.matcher(text.body).results().toList()
-        // If there are
-        if (results.isEmpty()) return text
+        // If there are no custom tags, return the text as is.
+        if (results.isEmpty()) {
+            checkForSymbols(text.body)
+            return text
+        }
 
         // Index (exclusive) of the end of the last range that was added to the list
         var lastCharIndex = 0
@@ -349,6 +367,7 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
                 // and add it as a [Text] element.
                 val lastText = text.body.substring(lastCharIndex, match.start()).trimEnd()
                 if (lastText.isNotEmpty()) {
+                    checkForSymbols(lastText)
                     add(Text(body = lastText, params = text.params))
                 }
                 lastCharIndex = match.end()
@@ -380,6 +399,7 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
             // Add the final chunk of text after the final match as a [Text] element.
             val lastText = text.body.substring(lastCharIndex)
             if (lastText.isNotEmpty()) {
+                checkForSymbols(lastText)
                 add(Text(body = lastText, params = text.params))
             }
         }
@@ -550,4 +570,34 @@ class DocumentationContentsTransformer(private val tracer: Tracer) : Documentabl
 
     /** Matches an HTML comment, including one split on multiple lines. */
     private val htmlCommentRegex = Regex("""<!--.*?-->""", RegexOption.DOT_MATCHES_ALL)
+
+    private val camelCase = "\\b[a-zA-Z]+(?:[A-Z][a-z0-9]*)+\\b".toRegex()
+    private val snakeCase = "\\b[a-zA-Z]+(_[a-zA-Z0-9]*)+\\b".toRegex()
+    private val allCaps = "[a-z]?[A-Z][A-Z0-9]*(s|ed)??".toRegex()
+
+    /**
+     * When there is an [unformattedIdentifierAllowlist] and the [documentable] should have checks
+     * applied, checks the [text] for strings that look like identifiers (camel or snake case).
+     */
+    context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
+    private fun checkForSymbols(text: String) {
+        if (unformattedIdentifierAllowlist == null) return
+        if (documentable.skipDocumentationChecks()) return
+        val results =
+            (camelCase.findAll(text) + snakeCase.findAll(text))
+                .filter {
+                    // Skip allowlisted identifiers, and allow all-caps strings as these are often
+                    // acronyms that don't need formatting.
+                    it.value !in unformattedIdentifierAllowlist && !allCaps.matches(it.value)
+                }
+                .map { it.value }
+                .toSet()
+        for (result in results) {
+            logger.printWarningFor(
+                baseMessage = "Use link or code formatting for \"$result\"",
+                documentableWithError = documentable,
+                containingDocumentable = withSources as? Documentable,
+            )
+        }
+    }
 }

@@ -106,6 +106,9 @@ import org.jetbrains.dokka.plugability.ConfigurableBlock
  *   for the dackka plugin, not for base dokka code.
  * @param unlinkedExternalPackages Set of packages which are referenced by the documented code but
  *   for which no public reference docs exist, so they cannot be linked to.
+ * @param unformattedIdentifierAllowlist Set of strings which look like identifiers (camel-case or
+ *   snake-case) but are allowed to appear unformatted (without link or code formatting) in the
+ *   docs. When provided, Dackka will warn on any other unformatted identifiers.
  */
 data class DevsiteConfiguration(
     val docRootPath: String = "reference",
@@ -134,6 +137,7 @@ data class DevsiteConfiguration(
     val propagatingAnnotations: List<String> = listOf("kotlin.Deprecated", "java.lang.Deprecated"),
     val traceFile: String? = null,
     val unlinkedExternalPackages: List<String>? = null,
+    val unformattedIdentifierAllowlist: List<String>? = null,
 ) : ConfigurableBlock {
     init {
         if (javaDocsPath == null && kotlinDocsPath == null) {

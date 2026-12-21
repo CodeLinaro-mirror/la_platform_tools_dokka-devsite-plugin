@@ -17,6 +17,8 @@
 package com.google.devsite.transformers
 
 import com.google.common.truth.Truth.assertThat
+import com.google.devsite.testing.createPluginsConfiguration
+import com.google.devsite.testing.defaultDevsiteConfiguration
 import com.google.devsite.testing.defaultPluginsConfiguration
 import org.jetbrains.dokka.DokkaSourceSetID
 import org.jetbrains.dokka.model.Documentable
@@ -583,6 +585,67 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                           └─ CustomDocTag(name=unknownJvmOnly, params={})
                     """
                         .trimIndent(),
+            )
+        }
+    }
+
+    @Test
+    fun `Warnings for unlinked and unformatted code`() {
+        testTransformer(
+            """
+            /src/com/sample/FooBar.kt
+            /**
+             * Incorrect: The FooBarWrong class uses property foo_bar_wrong
+             * Correct: The [FooBar] class uses property `foo_bar`
+             *
+             * KDoc looks like an identifier but is allowlisted
+             */
+            class FooBar
+            """,
+            configuration =
+                createDokkaConfiguration(
+                    createPluginsConfiguration(
+                        defaultDevsiteConfiguration.copy(
+                            unformattedIdentifierAllowlist = listOf("KDoc"),
+                        ),
+                    ),
+                ),
+            expectedWarnings =
+                listOf(
+                    "/src/com/sample/FooBar.kt:7 Use link or code formatting for \"FooBarWrong\" in DClass FooBar",
+                    "/src/com/sample/FooBar.kt:7 Use link or code formatting for \"foo_bar_wrong\" in DClass FooBar",
+                ),
+        ) {}
+    }
+
+    @Test
+    fun `No warnings for attr tag`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.java
+            package com.sample;
+            /**
+             * @attr ref com.sample.R.styleable#AppCompatTextView_drawableTint
+             */
+            public class Foo {}
+
+            /src/com/sample/R.kt
+            class R {
+                class styleable {
+                    public final static int AppCompatTextView_drawableTint = 0;
+                }
+            }
+            """,
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                └─ CustomTagWrapper(name=attr)
+                   └─ P(params={})
+                      └─ Text(body="ref com.sample.R.styleable#AppCompatTextView_drawableTint", params={})
+                """
+                    .trimIndent(),
             )
         }
     }

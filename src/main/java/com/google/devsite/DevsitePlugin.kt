@@ -88,11 +88,18 @@ class DevsitePlugin : DokkaPlugin() {
     val documentationContentsTransformer by extending {
         CoreExtensions.documentableTransformer providing
             {
-                DocumentationContentsTransformer(getDevsiteConfiguration(it).tracer)
+                val devsiteConfiguration = getDevsiteConfiguration(it)
+                DocumentationContentsTransformer(
+                    devsiteConfiguration.unformattedIdentifierAllowlist?.toSet(),
+                    devsiteConfiguration.tracer,
+                )
             } order
             {
                 // wait until hidden packages are filtered to transform documentation
                 after(hiddenPackageFilter)
+                // wait until annotations are propagated so that warnings won't be logged for
+                // children of deprecated elements
+                after(propagateAnnotations)
                 // transform documentation before it is propagated to other elements
                 before(propagatedDocTagsTransformer)
                 // transform documentation before creating compose extras
