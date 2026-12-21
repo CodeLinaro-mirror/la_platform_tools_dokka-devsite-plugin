@@ -282,11 +282,7 @@ internal class DocTagConverter(
 
     /** Whether this element is required to have documentation. */
     private fun Documentable.requireDocumentation(): Boolean {
-        // Don't require documentation for synthetic elements
-        if (this !is WithSources || sources.isEmpty()) return false
-
-        // Don't require documentation for deprecated elements, since checks are meant for new APIs
-        if (isDeprecated()) return false
+        if (skipDocumentationChecks()) return false
 
         // Don't require documentation for boring companion objects
         if (this is DObject && name == "Companion") return false
@@ -307,13 +303,6 @@ internal class DocTagConverter(
         // Don't require documentation for basic object methods
         if (this is DFunction && (name == "equals" || name == "hashCode" || name == "toString"))
             return false
-
-        // Don't require documentation for inherited functions and properties, because there might
-        // be issues with inheriting documentation from the parent (b/202177236)
-        if (isOverride(getExpectOrCommonSourceSet())) return false
-
-        // Don't require documentation for resource classes and properties
-        if (dri.classNames == "R" || dri.classNames?.startsWith("R.") == true) return false
 
         // The kotlin enum valueOf method is synthetic but still has sources
         if (name == "valueOf" && (this as? DFunction)?.parameters?.size == 1) return false

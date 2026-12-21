@@ -390,6 +390,24 @@ fun <T> T.isDeprecated(): Boolean where T : Documentable {
     return (this as? WithExtraProperties<T>)?.isDeprecated() ?: false
 }
 
+/** If true, documentation lint rules will not be applied to the [Documentable]. */
+fun Documentable.skipDocumentationChecks(): Boolean {
+    // Don't require documentation for synthetic elements
+    if (this !is WithSources || sources.isEmpty()) return true
+
+    // Don't require documentation for deprecated elements, since checks are meant for new APIs
+    if (isDeprecated()) return true
+
+    // Don't require documentation for inherited functions and properties, because there might
+    // be issues with inheriting documentation from the parent (b/202177236)
+    if (isOverride(getExpectOrCommonSourceSet())) return true
+
+    // Don't require documentation for resource classes and properties
+    if (dri.classNames == "R" || dri.classNames?.startsWith("R.") == true) return true
+
+    return false
+}
+
 /**
  * Returns the value of the @JvmName for this function if one exists or null This is only relevant
  * for as-Java docs
