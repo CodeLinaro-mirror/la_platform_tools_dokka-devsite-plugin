@@ -21,6 +21,7 @@ import com.google.devsite.testing.createPluginsConfiguration
 import com.google.devsite.testing.defaultDevsiteConfiguration
 import com.google.devsite.testing.defaultPluginsConfiguration
 import org.jetbrains.dokka.DokkaSourceSetID
+import org.jetbrains.dokka.model.DClass
 import org.jetbrains.dokka.model.Documentable
 import org.jetbrains.dokka.model.asPrintableTree
 import org.jetbrains.dokka.model.doc.CustomDocTag
@@ -647,6 +648,96 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                 """
                     .trimIndent(),
             )
+        }
+    }
+
+    @Test
+    fun `Property, param, and constructor doc tags aren't applied to class`() {
+        testTransformer(
+            """
+                /src/com/sample/Foo.kt
+                package com.sample
+                /**
+                 * Docs for {@class}
+                 *
+                 * @param T docs for {@generic}
+                 * @property t docs for {@property}
+                 * @param t docs for {@param}
+                 * @constructor docs for {@constructor}
+                 */
+                class Foo<T>(val t: T)
+            """,
+            expectedWarnings =
+                listOf(
+                    "/src/com/sample/Foo.kt:10 Unknown doc tag 'generic' in DTypeParameter T",
+                    // Extra copy as dokka propagates this to the constructor
+                    "/src/com/sample/Foo.kt:10 Unknown doc tag 'generic' in DTypeParameter T",
+                    "/src/com/sample/Foo.kt:10 Unknown doc tag 'generic' in DClass Foo",
+                    "/src/com/sample/Foo.kt:10 Unknown doc tag 'generic' in DFunction Foo",
+                    "/src/com/sample/Foo.kt:10 Unknown doc tag 'constructor' in DFunction Foo",
+                    "/src/com/sample/Foo.kt:10 Unknown doc tag 'property' in DProperty t",
+                    "/src/com/sample/Foo.kt:10 Unknown doc tag 'property' in DFunction getT",
+                    "/src/com/sample/Foo.kt:10 Unknown doc tag 'class' in DClass Foo",
+                    "/src/com/sample/Foo.kt:10 Unknown doc tag 'param' in DFunction Foo",
+                    "/src/com/sample/Foo.kt:10 Unknown doc tag 'property' in DParameter t",
+                ),
+        ) { dModule ->
+            val fooClass = dModule.packages[0].classlikes.single()
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                ├─ Description
+                │  └─ P(params={})
+                │     └─ CustomDocTag(name=MARKDOWN_FILE, params={})
+                │        ├─ Text(body="Docs for", params={})
+                │        └─ CustomDocTag(name=class, params={})
+                └─ Param
+                   └─ P(params={})
+                      └─ CustomDocTag(name=MARKDOWN_FILE, params={})
+                         ├─ Text(body="docs for", params={})
+                         └─ CustomDocTag(name=generic, params={})
+                """
+                    .trimIndent(),
+            )
+
+            fooClass.properties
+                .single()
+                .assertDocumentationContents(
+                    """
+                    DocumentationNode
+                    └─ Property
+                       └─ P(params={})
+                          └─ CustomDocTag(name=MARKDOWN_FILE, params={})
+                             ├─ Text(body="docs for", params={})
+                             └─ CustomDocTag(name=property, params={})
+                    """
+                        .trimIndent(),
+                )
+
+            (fooClass as DClass)
+                .constructors
+                .single()
+                .assertDocumentationContents(
+                    """
+                    DocumentationNode
+                    ├─ Description
+                    │  └─ P(params={})
+                    │     └─ CustomDocTag(name=MARKDOWN_FILE, params={})
+                    │        ├─ Text(body="docs for", params={})
+                    │        └─ CustomDocTag(name=constructor, params={})
+                    ├─ Param
+                    │  └─ P(params={})
+                    │     └─ CustomDocTag(name=MARKDOWN_FILE, params={})
+                    │        ├─ Text(body="docs for", params={})
+                    │        └─ CustomDocTag(name=generic, params={})
+                    └─ Param
+                       └─ P(params={})
+                          └─ CustomDocTag(name=MARKDOWN_FILE, params={})
+                             ├─ Text(body="docs for", params={})
+                             └─ CustomDocTag(name=param, params={})
+                    """
+                        .trimIndent(),
+                )
         }
     }
 

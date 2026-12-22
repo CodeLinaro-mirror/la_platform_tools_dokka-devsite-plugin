@@ -40,7 +40,9 @@ import org.jetbrains.dokka.model.DProperty
 import org.jetbrains.dokka.model.DTypeAlias
 import org.jetbrains.dokka.model.DTypeParameter
 import org.jetbrains.dokka.model.Documentable
+import org.jetbrains.dokka.model.PrimaryConstructorExtra
 import org.jetbrains.dokka.model.SourceSetDependent
+import org.jetbrains.dokka.model.WithConstructors
 import org.jetbrains.dokka.model.WithSources
 import org.jetbrains.dokka.model.doc.A
 import org.jetbrains.dokka.model.doc.Author
@@ -254,6 +256,38 @@ class DocumentationContentsTransformer(
     private fun transform(tagWrapper: TagWrapper): TagWrapper? {
         // TODO(b/599424944): support attr tag
         if (tagWrapper is CustomTagWrapper && tagWrapper.name == "attr") return tagWrapper
+
+        // Drop wrappers that won't be used for a classlike
+        if (documentable is DClasslike) {
+            when (tagWrapper) {
+                // [Constructor] tags will be rendered through the primary constructor
+                is Constructor -> return null
+                // [Property] tags will be rendered through the corresponding property as long as it
+                // exists
+                is Property -> {
+                    if (documentable.properties.any { it.name == tagWrapper.name }) {
+                        return null
+                    }
+                }
+                // [Parameter] tags will be rendered through the corresponding primary constructor
+                // parameter and/or property as long as it exists
+                is Param -> {
+                    val primaryCtor =
+                        (documentable as? WithConstructors)?.constructors?.singleOrNull {
+                            it.extra[PrimaryConstructorExtra] != null
+                        }
+                    val hasMatchingPrimaryCtorParam =
+                        primaryCtor?.parameters?.any { it.name == tagWrapper.name } == true
+                    if (
+                        hasMatchingPrimaryCtorParam ||
+                            documentable.properties.any { it.name == tagWrapper.name }
+                    ) {
+                        return null
+                    }
+                }
+                else -> {}
+            }
+        }
 
         // Workaround for not being able to interleave samples: AndroidX replaces `@sample` tags
         // with `@author` tags, convert them back to samples.
