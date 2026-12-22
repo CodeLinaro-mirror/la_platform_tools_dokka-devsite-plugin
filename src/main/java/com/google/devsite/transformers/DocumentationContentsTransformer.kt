@@ -87,8 +87,10 @@ import org.jetbrains.dokka.utilities.DokkaLogger
  * * Converts `@author` tags into `@sample` tags for AndroidX's sample parsing workaround
  *   (b/427708573).
  *
- * Also, if [unformattedIdentifierAllowlist] is provided, checks the documentation for unformatted
- * identifiers and warns for any which aren't in the allowlist.
+ * Warns for issues in docs:
+ * * If [unformattedIdentifierAllowlist] is provided, checks the documentation for unformatted
+ *   identifiers and warns for any which aren't in the allowlist.
+ * * Warns for self-links back to the same item.
  */
 class DocumentationContentsTransformer(
     private val unformattedIdentifierAllowlist: Set<String>?,
@@ -361,11 +363,14 @@ class DocumentationContentsTransformer(
         // Skip transforming text within special tags like code blocks.
         val transformedChildren =
             when (docTag) {
+                is DocumentationLink -> {
+                    warnOnSelfLink(docTag)
+                    docTag.children
+                }
                 is Code,
                 is Var,
                 is A,
                 is Img,
-                is DocumentationLink,
                 is Pre -> docTag.children
                 else -> transformDocTagsMergingText(docTag.children)
             }
@@ -629,6 +634,23 @@ class DocumentationContentsTransformer(
         for (result in results) {
             logger.printWarningFor(
                 baseMessage = "Use link or code formatting for \"$result\"",
+                documentableWithError = documentable,
+                containingDocumentable = withSources as? Documentable,
+            )
+        }
+    }
+
+    /**
+     * When the [documentable] should have checks applied, checks the [documentationLink] does not
+     * point back to the same item.
+     */
+    context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
+    private fun warnOnSelfLink(documentationLink: DocumentationLink) {
+        if (documentable.skipDocumentationChecks()) return
+        if (documentationLink.dri == documentable.dri) {
+            logger.printWarningFor(
+                baseMessage =
+                    "Doc comment contains a self-link to the same item (use code formatting instead)",
                 documentableWithError = documentable,
                 containingDocumentable = withSources as? Documentable,
             )

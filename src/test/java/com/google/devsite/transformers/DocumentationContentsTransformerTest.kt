@@ -597,11 +597,12 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
             /src/com/sample/FooBar.kt
             /**
              * Incorrect: The FooBarWrong class uses property foo_bar_wrong
-             * Correct: The [FooBar] class uses property `foo_bar`
+             * Correct: The [FooBarRight] class uses property `foo_bar`
              *
              * KDoc looks like an identifier but is allowlisted
              */
             class FooBar
+            class FooBarRight
             """,
             configuration =
                 createDokkaConfiguration(
@@ -739,6 +740,42 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                         .trimIndent(),
                 )
         }
+    }
+
+    @Test
+    fun `Warning for self-link in KDoc`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.kt
+            package com.sample
+            /**
+             * This is [Foo].
+             */
+            class Foo
+            """,
+            expectedWarnings =
+                listOf(
+                    "/src/com/sample/Foo.kt:5 Doc comment contains a self-link to the same item (use code formatting instead) in DClass Foo",
+                ),
+        ) {}
+    }
+
+    @Test
+    fun `Warning for self-link in JavaDoc`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.java
+            package com.sample;
+            /**
+             * This is {@link Foo}.
+             */
+            public class Foo {}
+            """,
+            expectedWarnings =
+                listOf(
+                    "/src/com/sample/Foo.java:5 Doc comment contains a self-link to the same item (use code formatting instead) in DClass Foo",
+                ),
+        ) {}
     }
 
     /**
