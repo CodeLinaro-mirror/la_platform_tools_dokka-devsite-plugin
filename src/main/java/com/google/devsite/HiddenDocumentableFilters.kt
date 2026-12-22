@@ -20,7 +20,6 @@ import androidx.tracing.Tracer
 import com.google.devsite.renderer.converters.allAnnotations
 import com.google.devsite.renderer.converters.asString
 import com.google.devsite.renderer.converters.deprecatedDri
-import com.google.devsite.renderer.converters.explodedChildren
 import com.google.devsite.renderer.converters.fullName
 import com.google.devsite.renderer.converters.getExpectOrCommonSourceSet
 import com.google.devsite.renderer.converters.isFromJava
@@ -202,9 +201,19 @@ fun hasBeenHidden(dri: DRI): Boolean {
 }
 
 private fun addToHiddenSet(d: Documentable) {
-    (d.explodedChildren + d).forEach {
-        // Capture the object so we can resolve its meta-annotations later
-        hiddenDocumentablesGraph[it.dri] = it
+    // Capture the object so we can resolve its meta-annotations later
+    hiddenDocumentablesGraph[d.dri] = d
+    for (child in d.children) {
+        // Don't include inherited functions, parameters, or properties in this list. An inherited
+        // item's DRI will be from a different package/class/callable than the owning item.
+        val samePackage = d.dri.packageName == child.dri.packageName
+        val sameClass =
+            d.dri.classNames == null ||
+                child.dri.classNames == d.dri.classNames ||
+                child.dri.classNames?.startsWith("${d.dri.classNames}.") == true
+        val sameCallable = d.dri.callable == null || d.dri.callable == child.dri.callable
+        if (!samePackage || !sameClass || !sameCallable) continue
+        addToHiddenSet(child)
     }
 }
 
