@@ -18,9 +18,10 @@ package com.google.devsite.renderer.converters
 
 import com.google.common.truth.Truth.assertThat
 import com.google.devsite.testing.ConverterTestBase
+import org.jetbrains.dokka.links.DRI
 import org.junit.Test
 
-internal class ExplodedClasslikesAndModifiersTest : ConverterTestBase() {
+internal class DocumentablesHelpersTest : ConverterTestBase() {
 
     @Test
     fun `explodedClasslikes and explodedNestedClasslikes collect nested types without outer type`() {
@@ -61,5 +62,15 @@ internal class ExplodedClasslikesAndModifiersTest : ConverterTestBase() {
         assertThat(fn.modifiers(sourceSet)).containsAtLeast("public", "suspend", "inline")
         val param = fn.parameters.single()
         assertThat(param.getExtraModifiers(sourceSet)).contains("vararg")
+    }
+
+    @Test
+    fun `DRI fullName uses dot when needed`() {
+        val packageOnly = DRI(packageName = "test.pkg")
+        assertThat(packageOnly.fullName).isEqualTo("test.pkg")
+        val classOnly = DRI(classNames = "Foo")
+        assertThat(classOnly.fullName).isEqualTo("Foo")
+        val packageAndClass = DRI(packageName = "test.pkg", classNames = "Foo")
+        assertThat(packageAndClass.fullName).isEqualTo("test.pkg.Foo")
     }
 }

@@ -478,7 +478,11 @@ internal val JvmStatic = Annotations.Annotation(DRI("kotlin.jvm", "JvmStatic"), 
 internal fun String?.orNull() = if (this == "") null else this
 
 internal val DRI.fullName: String
-    get() = (packageName.orNull()?.let { "$it." }) + (classNames ?: "")
+    get() =
+        packageName.orEmpty() +
+            // Only include a dot if there is both a package and class name
+            ".".takeUnless { packageName.isNullOrEmpty() || classNames.isNullOrEmpty() }.orEmpty() +
+            classNames.orEmpty()
 
 internal fun DRI.possiblyConvertMappedType(displayLanguage: Language) =
     when (displayLanguage) {
