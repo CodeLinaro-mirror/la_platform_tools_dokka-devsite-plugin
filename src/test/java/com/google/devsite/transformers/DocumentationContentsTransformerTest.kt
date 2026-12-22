@@ -798,28 +798,24 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
             package androidx.annotation
             annotation class RestrictTo
             """,
-            expectedWarnings =
-                listOf(
-                    "/src/com/sample/Foo.kt:6 Reference in documentation to hidden element `com.sample.Foo#foo` in DClass Foo",
-                    "/src/com/sample/Foo.kt:6 Reference in documentation to hidden element `com.sample.Foo#Foo#bar` in DClass Foo",
-                ),
         ) { dModule ->
             val fooClass =
                 dModule.packages
                     .single { it.name == "com.sample" }
                     .classlikes
                     .single { it.name == "Foo" }
-            // Dokka chooses references which are later hidden by dokka with the @hide tag.
+            // Dokka chooses references which are later hidden by dokka with the @hide tag. Dackka
+            // then reroutes the links to the visible overloads.
             fooClass.assertDocumentationContents(
                 """
                 DocumentationNode
                 └─ Description
                    └─ P(params={})
                       ├─ Text(body="Has a function ", params={})
-                      ├─ DocumentationLink(dri=com.sample/Foo/foo/#/PointingToDeclaration/, params={href=[foo]})
+                      ├─ DocumentationLink(dri=com.sample/Foo/foo/#kotlin.Int/PointingToDeclaration/, params={href=[foo]})
                       │  └─ Text(body="foo", params={})
                       ├─ Text(body=" and a property ", params={})
-                      └─ DocumentationLink(dri=com.sample/Foo/Foo/#kotlin.String/PointingToCallableParameters(0)/, params={href=[bar]})
+                      └─ DocumentationLink(dri=com.sample/Foo/bar/#/PointingToDeclaration/, params={href=[bar]})
                          └─ Text(body="bar", params={})
                 """
                     .trimIndent(),

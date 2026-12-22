@@ -28,6 +28,7 @@ import com.google.devsite.util.copy
 import com.google.devsite.util.printWarningFor
 import com.google.devsite.util.trace
 import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
+import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.links.PointingToDeclaration
 import org.jetbrains.dokka.model.DAnnotation
 import org.jetbrains.dokka.model.DClass
@@ -48,6 +49,7 @@ import org.jetbrains.dokka.model.PrimaryConstructorExtra
 import org.jetbrains.dokka.model.SourceSetDependent
 import org.jetbrains.dokka.model.WithConstructors
 import org.jetbrains.dokka.model.WithSources
+import org.jetbrains.dokka.model.dfs
 import org.jetbrains.dokka.model.doc.A
 import org.jetbrains.dokka.model.doc.Author
 import org.jetbrains.dokka.model.doc.Code
@@ -90,6 +92,8 @@ import org.jetbrains.dokka.utilities.DokkaLogger
  * * Extracts custom tags into [CustomDocTag]s.
  * * Converts `@author` tags into `@sample` tags for AndroidX's sample parsing workaround
  *   (b/427708573).
+ * * Attempts to reroute links to hidden items if there is a visible overload with the same name (it
+ *   isn't possible to specify an overload in KDoc links, https://github.com/Kotlin/dokka/issues/80)
  *
  * Warns for issues in docs:
  * * If [unformattedIdentifierAllowlist] is provided, checks the documentation for unformatted
@@ -369,21 +373,11 @@ private class ModuleDocumentationContentsTransformer(
             return extractCustomDocTags(docTag)
         }
 
-        val transformedParams =
-            docTag.params.mapValues { (key, value) ->
-                when (key) {
-                    // Replace the `{@docRoot}` tag in links
-                    "href" -> value.handleDocRoot()
-                    else -> value
-                }
-            }
-
         // Skip transforming text within special tags like code blocks.
         val transformedChildren =
             when (docTag) {
                 is DocumentationLink -> {
-                    validateDocTag(docTag)
-                    docTag.children
+                    return validateDocTag(docTag)
                 }
                 is Code,
                 is Var,
@@ -391,6 +385,15 @@ private class ModuleDocumentationContentsTransformer(
                 is Img,
                 is Pre -> docTag.children
                 else -> transformDocTagsMergingText(docTag.children)
+            }
+
+        val transformedParams =
+            docTag.params.mapValues { (key, value) ->
+                when (key) {
+                    // Replace the `{@docRoot}` tag in links
+                    "href" -> value.handleDocRoot()
+                    else -> value
+                }
             }
 
         // If the children or params have been updated, copy them to a new doc tag
@@ -661,12 +664,14 @@ private class ModuleDocumentationContentsTransformer(
     /**
      * When the [documentable] should have checks applied, checks the [documentationLink] does not
      * point back to the same item or to a hidden item.
+     *
+     * If the link does point to a hidden item, attempts to reroute it to a visible overload.
      */
     context(documentable: Documentable, withSources: WithSources?)
-    private fun validateDocTag(documentationLink: DocumentationLink) {
-        if (documentable.skipDocumentationChecks()) return
+    private fun validateDocTag(documentationLink: DocumentationLink): DocumentationLink {
+        val skipChecks = documentable.skipDocumentationChecks()
         val dri = documentationLink.dri
-        if (dri == documentable.dri) {
+        if (!skipChecks && dri == documentable.dri) {
             logger.printWarningFor(
                 baseMessage =
                     "Doc comment contains a self-link to the same item (use code formatting instead)",
@@ -674,20 +679,69 @@ private class ModuleDocumentationContentsTransformer(
                 containingDocumentable = withSources as? Documentable,
             )
         } else if (hasBeenHidden(dri)) {
-            val hiddenItem = hiddenDocumentablesGraph[dri]
-            val driString =
-                dri.fullName +
-                    dri.callable?.name?.let { "#$it" }.orEmpty() +
-                    if (dri.target != PointingToDeclaration) {
-                        "#${hiddenItem!!.name}"
-                    } else {
-                        ""
-                    }
-            logger.printWarningFor(
-                "Reference in documentation to hidden element `$driString`",
-                documentableWithError = documentable,
-                containingDocumentable = withSources as? Documentable,
-            )
+            val hiddenItem = hiddenDocumentablesGraph[dri]!!
+            // If this link can be rerouted to a visible item instead, return that link
+            findVisibleOverload(dri, hiddenItem)?.let { newDri ->
+                return documentationLink.copy(dri = newDri)
+            }
+            // Otherwise, warn on the hidden link
+            if (!skipChecks) {
+                val driString =
+                    dri.fullName +
+                        dri.callable?.name?.let { "#$it" }.orEmpty() +
+                        if (dri.target != PointingToDeclaration) {
+                            "#${hiddenItem.name}"
+                        } else {
+                            ""
+                        }
+                logger.printWarningFor(
+                    "Reference in documentation to hidden element `$driString`",
+                    documentableWithError = documentable,
+                    containingDocumentable = withSources as? Documentable,
+                )
+            }
         }
+        return documentationLink
+    }
+
+    /**
+     * For hidden callables, there might be a visible overload that can be linked to instead, since
+     * KDoc link syntax doesn't allow specifying an overload. Returns the [DRI] of a visible
+     * overload if one is found.
+     */
+    context(documentable: Documentable)
+    private fun findVisibleOverload(hiddenDri: DRI, hiddenItem: Documentable): DRI? {
+        if (hiddenDri.callable != null) {
+            // Look for the containing class or package
+            val containingElementDri =
+                hiddenDri.copy(callable = null, extra = null, target = PointingToDeclaration)
+            val containingElement =
+                dModule.packages
+                    .firstOrNull { it.dri.packageName == containingElementDri.packageName }
+                    ?.dfs { it.dri == containingElementDri } ?: return null
+
+            when (hiddenItem) {
+                is DParameter -> {
+                    // Check if this is a primary constructor parameter. If so, a link might have
+                    // been routed here instead of to a property or function with the same name.
+                    // Otherwise, it isn't clear how to reroute the link.
+                    val hiddenContainingCallable =
+                        hiddenDocumentablesGraph[hiddenDri.copy(target = PointingToDeclaration)]
+                    if (
+                        (hiddenContainingCallable as? DFunction)?.extra[PrimaryConstructorExtra] ==
+                            null
+                    )
+                        return null
+                }
+            }
+
+            // Look for a visible overload.
+            return containingElement.children
+                .firstOrNull {
+                    it.name == hiddenItem.name && it.dri != documentable.dri
+                }
+                ?.dri
+        }
+        return null
     }
 }

@@ -145,7 +145,8 @@ internal interface FilePathProvider {
             if (
                 packageName.isNotEmpty() &&
                     !unlinkedExternalPackages.contains(packageName) &&
-                    // TODO (b/569950872): warn for hidden references
+                    // Links to hidden references are warned about in
+                    // [DocumentationContentsTransformer]
                     !hasBeenHidden(dri) &&
                     // Only warn once per package (add returns false if it is already in the set)
                     missingPackageLists.add(packageName)
