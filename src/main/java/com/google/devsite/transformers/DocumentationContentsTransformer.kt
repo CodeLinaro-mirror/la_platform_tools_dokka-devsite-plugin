@@ -18,6 +18,9 @@ package com.google.devsite.transformers
 
 import androidx.tracing.Tracer
 import com.google.devsite.className
+import com.google.devsite.hasBeenHidden
+import com.google.devsite.hiddenDocumentablesGraph
+import com.google.devsite.renderer.converters.fullName
 import com.google.devsite.renderer.converters.getExpectOrCommonSourceSet
 import com.google.devsite.renderer.converters.skipDocumentationChecks
 import com.google.devsite.util.CustomDocTags
@@ -25,6 +28,7 @@ import com.google.devsite.util.copy
 import com.google.devsite.util.printWarningFor
 import com.google.devsite.util.trace
 import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
+import org.jetbrains.dokka.links.PointingToDeclaration
 import org.jetbrains.dokka.model.DAnnotation
 import org.jetbrains.dokka.model.DClass
 import org.jetbrains.dokka.model.DClasslike
@@ -91,6 +95,7 @@ import org.jetbrains.dokka.utilities.DokkaLogger
  * * If [unformattedIdentifierAllowlist] is provided, checks the documentation for unformatted
  *   identifiers and warns for any which aren't in the allowlist.
  * * Warns for self-links back to the same item.
+ * * Warns for links to hidden items.
  */
 class DocumentationContentsTransformer(
     private val unformattedIdentifierAllowlist: Set<String>?,
@@ -377,7 +382,7 @@ private class ModuleDocumentationContentsTransformer(
         val transformedChildren =
             when (docTag) {
                 is DocumentationLink -> {
-                    warnOnSelfLink(docTag)
+                    validateDocTag(docTag)
                     docTag.children
                 }
                 is Code,
@@ -655,15 +660,31 @@ private class ModuleDocumentationContentsTransformer(
 
     /**
      * When the [documentable] should have checks applied, checks the [documentationLink] does not
-     * point back to the same item.
+     * point back to the same item or to a hidden item.
      */
     context(documentable: Documentable, withSources: WithSources?)
-    private fun warnOnSelfLink(documentationLink: DocumentationLink) {
+    private fun validateDocTag(documentationLink: DocumentationLink) {
         if (documentable.skipDocumentationChecks()) return
-        if (documentationLink.dri == documentable.dri) {
+        val dri = documentationLink.dri
+        if (dri == documentable.dri) {
             logger.printWarningFor(
                 baseMessage =
                     "Doc comment contains a self-link to the same item (use code formatting instead)",
+                documentableWithError = documentable,
+                containingDocumentable = withSources as? Documentable,
+            )
+        } else if (hasBeenHidden(dri)) {
+            val hiddenItem = hiddenDocumentablesGraph[dri]
+            val driString =
+                dri.fullName +
+                    dri.callable?.name?.let { "#$it" }.orEmpty() +
+                    if (dri.target != PointingToDeclaration) {
+                        "#${hiddenItem!!.name}"
+                    } else {
+                        ""
+                    }
+            logger.printWarningFor(
+                "Reference in documentation to hidden element `$driString`",
                 documentableWithError = documentable,
                 containingDocumentable = withSources as? Documentable,
             )

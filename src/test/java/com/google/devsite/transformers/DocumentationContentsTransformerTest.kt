@@ -798,6 +798,11 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
             package androidx.annotation
             annotation class RestrictTo
             """,
+            expectedWarnings =
+                listOf(
+                    "/src/com/sample/Foo.kt:6 Reference in documentation to hidden element `com.sample.Foo#foo` in DClass Foo",
+                    "/src/com/sample/Foo.kt:6 Reference in documentation to hidden element `com.sample.Foo#Foo#bar` in DClass Foo",
+                ),
         ) { dModule ->
             val fooClass =
                 dModule.packages
@@ -820,6 +825,27 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
                     .trimIndent(),
             )
         }
+    }
+
+    @Test
+    fun `Warn for link to hidden documentable`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.kt
+            package com.sample
+            /**
+             * Has a function [foo]
+             */
+            class Foo {
+                /** @hide */
+                fun foo() = Unit
+            }
+            """,
+            expectedWarnings =
+                listOf(
+                    "/src/com/sample/Foo.kt:5 Reference in documentation to hidden element `com.sample.Foo#foo` in DClass Foo",
+                ),
+        ) {}
     }
 
     /**
