@@ -778,6 +778,50 @@ class DocumentationContentsTransformerTest : BaseTransformerTest() {
         ) {}
     }
 
+    @Test
+    fun `Link to hidden documentable when there is a visible overload`() {
+        testTransformer(
+            """
+            /src/com/sample/Foo.kt
+            package com.sample
+            import androidx.annotation.RestrictTo
+            /**
+             * Has a function [foo] and a property [bar]
+             */
+            class Foo @RestrictTo constructor(bar: String) {
+                val bar: String = bar
+                @RestrictTo fun foo() = Unit
+                fun foo(i: Int) = Unit
+            }
+
+            /src/androidx/annotation/RestrictTo.kt
+            package androidx.annotation
+            annotation class RestrictTo
+            """,
+        ) { dModule ->
+            val fooClass =
+                dModule.packages
+                    .single { it.name == "com.sample" }
+                    .classlikes
+                    .single { it.name == "Foo" }
+            // Dokka chooses references which are later hidden by dokka with the @hide tag.
+            fooClass.assertDocumentationContents(
+                """
+                DocumentationNode
+                └─ Description
+                   └─ P(params={})
+                      ├─ Text(body="Has a function ", params={})
+                      ├─ DocumentationLink(dri=com.sample/Foo/foo/#/PointingToDeclaration/, params={href=[foo]})
+                      │  └─ Text(body="foo", params={})
+                      ├─ Text(body=" and a property ", params={})
+                      └─ DocumentationLink(dri=com.sample/Foo/Foo/#kotlin.String/PointingToCallableParameters(0)/, params={href=[bar]})
+                         └─ Text(body="bar", params={})
+                """
+                    .trimIndent(),
+            )
+        }
+    }
+
     /**
      * Checks that the structure of the item's documentation is as expected.
      *
