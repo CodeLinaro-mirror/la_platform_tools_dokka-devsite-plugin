@@ -98,18 +98,35 @@ class DocumentationContentsTransformer(
 ) : DocumentableTransformer {
     override fun invoke(original: DModule, context: DokkaContext): DModule {
         return tracer.trace("DocumentationContentsTransformer") {
-            context(original, context.logger) {
-                original.copy(
-                    packages = original.packages.map { it.transform() },
-                    // No source location available
-                    documentation =
-                        context(null as WithSources?) { transform(original.documentation) },
+            ModuleDocumentationContentsTransformer(
+                    original,
+                    context,
+                    unformattedIdentifierAllowlist,
                 )
-            }
+                .invoke()
+        }
+    }
+}
+
+/** Helper class for [DocumentationContentsTransformer] that works with a single [dModule]. */
+private class ModuleDocumentationContentsTransformer(
+    private val dModule: DModule,
+    private val context: DokkaContext,
+    private val unformattedIdentifierAllowlist: Set<String>?,
+) {
+    private val logger: DokkaLogger
+        get() = context.logger
+
+    fun invoke(): DModule {
+        return context(dModule) {
+            dModule.copy(
+                packages = dModule.packages.map { it.transform() },
+                // No source location available
+                documentation = context(null as WithSources?) { transform(dModule.documentation) },
+            )
         }
     }
 
-    context(logger: DokkaLogger)
     private fun DPackage.transform(): DPackage {
         return copy(
             functions = functions.map { it.transform() },
@@ -121,7 +138,6 @@ class DocumentationContentsTransformer(
         )
     }
 
-    context(logger: DokkaLogger)
     private fun DClasslike.transform(): DClasslike {
         return when (this) {
             is DClass ->
@@ -177,7 +193,6 @@ class DocumentationContentsTransformer(
         }
     }
 
-    context(logger: DokkaLogger)
     private fun DFunction.transform(): DFunction {
         return copy(
             parameters = parameters.map { it.transform() },
@@ -187,7 +202,6 @@ class DocumentationContentsTransformer(
         )
     }
 
-    context(logger: DokkaLogger)
     private fun DProperty.transform(): DProperty {
         return copy(
             receiver = receiver?.transform(),
@@ -198,7 +212,7 @@ class DocumentationContentsTransformer(
         )
     }
 
-    context(withSources: WithSources, logger: DokkaLogger)
+    context(withSources: WithSources)
     private fun DEnumEntry.transform(): DEnumEntry {
         return copy(
             functions = functions.map { it.transform() },
@@ -208,12 +222,11 @@ class DocumentationContentsTransformer(
         )
     }
 
-    context(withSources: WithSources, logger: DokkaLogger)
+    context(withSources: WithSources)
     private fun DParameter.transform(): DParameter {
         return copy(documentation = transform(documentation))
     }
 
-    context(logger: DokkaLogger)
     private fun DTypeAlias.transform(): DTypeAlias {
         return copy(
             generics = generics.map { it.transform() },
@@ -221,12 +234,12 @@ class DocumentationContentsTransformer(
         )
     }
 
-    context(withSources: WithSources, logger: DokkaLogger)
+    context(withSources: WithSources)
     private fun DTypeParameter.transform(): DTypeParameter {
         return copy(documentation = transform(documentation))
     }
 
-    context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
+    context(documentable: Documentable, withSources: WithSources?)
     private fun transform(
         documentation: SourceSetDependent<DocumentationNode>,
     ): SourceSetDependent<DocumentationNode> {
@@ -241,7 +254,7 @@ class DocumentationContentsTransformer(
         }
     }
 
-    context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
+    context(documentable: Documentable, withSources: WithSources?)
     private fun transform(documentationNode: DocumentationNode): DocumentationNode {
         return documentationNode.copy(
             children = documentationNode.children.mapNotNull { transform(it) },
@@ -254,7 +267,7 @@ class DocumentationContentsTransformer(
      * If the root [DocTag] is dropped and the wrapper doesn't have additional data, returns `null`
      * to drop the wrapper.
      */
-    context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
+    context(documentable: Documentable, withSources: WithSources?)
     private fun transform(tagWrapper: TagWrapper): TagWrapper? {
         // TODO(b/599424944): support attr tag
         if (tagWrapper is CustomTagWrapper && tagWrapper.name == "attr") return tagWrapper
@@ -336,7 +349,7 @@ class DocumentationContentsTransformer(
      *
      * If the contents of the tag are fully removed, returns `null` to drop the tag.
      */
-    context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
+    context(documentable: Documentable, withSources: WithSources?)
     private fun transform(docTag: DocTag): DocTag? {
         if (docTag is Text && docTag.params["content-type"] == "html") {
             // Remove any comments and replace the `{@docRoot}` tag
@@ -389,7 +402,7 @@ class DocumentationContentsTransformer(
     }
 
     /** Pulls out any custom tags from the [text] into [CustomDocTag]s. */
-    context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
+    context(documentable: Documentable, withSources: WithSources?)
     private fun extractCustomDocTags(text: Text): DocTag {
         val results = CustomDocTags.DOC_TAG_PATTERN.matcher(text.body).results().toList()
         // If there are no custom tags, return the text as is.
@@ -413,7 +426,7 @@ class DocumentationContentsTransformer(
 
                 // Add the matched custom tag.
                 val name = match.group(1)
-                CustomDocTags.warnOnInvalidDocTag(name)
+                context(logger) { CustomDocTags.warnOnInvalidDocTag(name) }
                 val body = match.group(2)
                 val children =
                     body?.let {
@@ -457,7 +470,7 @@ class DocumentationContentsTransformer(
      * returns `null`) and the two surrounding tags are both [Text] with the same `params`, they are
      * merged into a single [Text] tag.
      */
-    context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
+    context(documentable: Documentable, withSources: WithSources?)
     private fun transformDocTagsMergingText(docTags: List<DocTag>): List<DocTag> {
         return buildList {
             // Track the last tag that was transformed into a non-null new tag
@@ -618,7 +631,7 @@ class DocumentationContentsTransformer(
      * When there is an [unformattedIdentifierAllowlist] and the [documentable] should have checks
      * applied, checks the [text] for strings that look like identifiers (camel or snake case).
      */
-    context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
+    context(documentable: Documentable, withSources: WithSources?)
     private fun checkForSymbols(text: String) {
         if (unformattedIdentifierAllowlist == null) return
         if (documentable.skipDocumentationChecks()) return
@@ -644,7 +657,7 @@ class DocumentationContentsTransformer(
      * When the [documentable] should have checks applied, checks the [documentationLink] does not
      * point back to the same item.
      */
-    context(documentable: Documentable, withSources: WithSources?, logger: DokkaLogger)
+    context(documentable: Documentable, withSources: WithSources?)
     private fun warnOnSelfLink(documentationLink: DocumentationLink) {
         if (documentable.skipDocumentationChecks()) return
         if (documentationLink.dri == documentable.dri) {
